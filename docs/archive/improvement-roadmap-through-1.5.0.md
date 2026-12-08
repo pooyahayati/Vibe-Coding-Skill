@@ -1,8 +1,8 @@
 # Improvement Roadmap
 
-Roadmap IDs were normalized on 2026-10-16 to the permanent R sequence. See the [canonical register](../../ROADMAP.md#roadmap-register) for legacy aliases. Recorded outcomes, evidence and delivery identities are unchanged; old heading anchors remain available. Finding IDs and runtime/schema identifiers retain their separate meaning.
+Roadmap IDs were normalized on 2026-10-16 to the permanent R sequence. See the [canonical register](../ROADMAP.md#roadmap-register) for legacy aliases. Recorded outcomes, evidence and delivery identities are unchanged; old heading anchors remain available. Finding IDs and runtime/schema identifiers retain their separate meaning.
 
-Historical snapshot from source commit `e75a8cae9f27c3e5f6305fb5e14523ed9fe06401`, archived on 2026-10-15. Recorded phase, next-action, runtime and installation statements below describe their original dates, not current work. Relative links and roadmap package IDs have been normalized; closed specifications and verification evidence are preserved. See the [current roadmap](../../ROADMAP.md) and [implementation index](../improvement-implementation-plan.md).
+Historical snapshot from source commit `e75a8cae9f27c3e5f6305fb5e14523ed9fe06401`, archived on 2026-10-15. Recorded phase, next-action, runtime and installation statements below describe their original dates, not current work. Relative links and roadmap package IDs have been normalized; closed specifications and verification evidence are preserved. See the [current roadmap](../ROADMAP.md) and [implementation index](../improvement-implementation-plan.md).
 
 Canonical current status; closed specifications and historical verification live in the [roadmap archive](improvement-roadmap-through-1.4.0.md). Reviewed: 2026-10-07, Asia/Tehran.
 
@@ -100,6 +100,6 @@ Specifications, reproductions, acceptance criteria and prior delivery hashes rem
 - Update this file when approved work starts, a blocker changes, implementation is merged or delivery is verified; it is not an automatic monitor.
 - Use **Not started**, **In progress**, **Blocked**, **Complete**. Complete requires relevant acceptance evidence and merged implementation; show release/installation separately.
 - Keep one current phase and next action consistent with the tracker. State the cause and resolving action for blockers; counts are not quality scores.
-- Keep future scope/dependencies/acceptance in the implementation index; archive closed detail instead of appending a diary. [Contributor rule](../../CONTRIBUTING.md#roadmap-progress).
+- Keep future scope/dependencies/acceptance in the implementation index; archive closed detail instead of appending a diary. [Contributor rule](../CONTRIBUTING.md#roadmap-progress).
 
 Improve actual software outcomes with proportionate checks. Receipts establish tested bindings/results; the Head still assesses relevance, semantic compatibility and evidence sufficiency. The active cycle is limited to R18-R22; no model evaluation, fixed test quota or speculative feature is planned.

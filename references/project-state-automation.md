@@ -4,7 +4,7 @@
 
 Automate operational state capture without generating noisy repository commits.
 
-Stable project knowledge may live in Git: PROJECT.md, STATUS.md, ARCHITECTURE.md, DESIGN.md when applicable, PROJECT_GRAPH.md, ROADMAP.md, AGENTS.md, and README.md. Machine/session state remains local.
+Stable project knowledge may live in Git. Capture keeps stable document role keys and records the [resolved project-relative paths](project-documentation.md#paths-used-by-the-project-tools). Machine/session state remains local.
 
 ## Capture
 

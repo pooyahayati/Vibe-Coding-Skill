@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires Python 3.10+ and Git. Publication requires an installed native Trivy executable and relevant local release scans. Graphify is conditional. Network access is needed for registry, vulnerability data, GitHub and tool-update checks.
 metadata:
   author: "Pooya Hayati"
-  version: "1.9.0"
+  version: "1.9.1"
 ---
 
 # Vibe Coding Skill
@@ -201,7 +201,7 @@ Read `references/local-workspace-and-repository-purity.md`, `references/project-
 
 When WordPress/WooCommerce packs are selected, follow their public API, interoperability, authorization/input/output, lifecycle, performance, order/payment-state, and compatibility constraints. Do not load those rules for unrelated stacks.
 
-Bootstrap project documents only when they contain real durable information; do not create placeholders for ceremony. Read `references/bootstrap-and-evals.md`.
+When creating or organizing project documents, follow the [document roles and paths](references/project-documentation.md) and `references/bootstrap-and-evals.md`. For a new product or a README rewrite, use the [first-use and owner guidance](references/project-state-and-traceability.md#project-readme). Keep narrow edits within scope.
 
 ## Tools and lifecycle
 

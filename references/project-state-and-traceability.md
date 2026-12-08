@@ -18,33 +18,26 @@ This separation keeps the GitHub repository clean without sacrificing resumabili
 
 Create only documents that earn their maintenance cost.
 
-### PROJECT.md
+### Project README
 
-Use for stable product context: problem, users, core outcome, requirements, MVP, success criteria, stable constraints.
+Use the product's root `README.md` to take a first-time user from “What is this?” to one successful use. For an existing project, read its README, applicable project rules and recorded owner preferences before changing the layout. The owner's explicit instructions take precedence over the defaults below. Record a new or revised layout preference once in the project's maintained rules or decision notes (for example, `AGENTS.md` or `PROJECT.md`). Reuse it across edits and handoffs, including decisions to omit a section.
 
-### STATUS.md
+On first authoring, a redesign, or preparation of the README for publication, resolve the owner choices from existing project evidence first. Ask the remaining questions together in the user's language:
 
-Use for multi-step work or handoff.
+- Especially for GitHub, would you like to supply a header image, have one created, or omit it? For a selected image, use the actual asset above the title, a working path and short descriptive alt text.
+- Which person or organization should receive credit, and which public website, if any, should be linked?
+- Which license should the project use, if one has not already been declared? If sources disagree, clarify the choice before making a license claim.
 
-Keep it concise: date/version, current objective, completed, in progress, next, blockers, pending decisions, top risks, tests, branch/PR, migration/deployment notes.
+Keep drafting the known parts while an answer is pending. Skip missing assets, unconfirmed attribution and unchosen license text. Keep explicit choices that the published README cannot show (such as “no image” or “no website”) with the project's layout preferences. Reuse settled answers; a typo, link repair or other narrow edit does not reopen these questions or trigger a layout rewrite.
 
-Replace stale status; do not append an endless diary.
+Default reading order:
 
-### ARCHITECTURE.md
+1. **Image, title and introduction.** Use the chosen header image if available. Name the product, its audience and its main benefit in one or two sentences.
+2. **Quick start and first use.** Give the shortest supported route for the primary user, any essential prerequisite, one useful action and its expected visible result. A hosted app can start with an access link; a plugin with its installable package and where to find it after activation; a CLI or library with one working command or example.
+3. **Documentation.** Link directly to existing guides with descriptive labels. Keep short instructions inline. Split out installation, usage, compatibility, the roadmap, release history or upgrade steps when there are multiple paths, distinct audiences or substantial detail. For a self-hosted product, link to the supported setup, including Compose when applicable. Small projects can omit an empty index; large projects can group links by audience. Reuse existing pages and verify relative links and image paths from the README's location.
+4. **License, then Author.** Name the project's declared or owner-selected license and link its file when present. Put the confirmed display name last with the public website if provided.
 
-Create when architecture has meaningful structure or constraints.
-
-### PROJECT_GRAPH.md
-
-Human-readable high-level dependency/runtime map. Do not duplicate every source import.
-
-### ROADMAP.md
-
-Create when multiple milestones/versions matter.
-
-### AGENTS.md
-
-Create when multiple agents/roles are used or repository-wide agent boundaries matter.
+Use the [document role catalog](project-documentation.md#role-catalog) for other project documents and the [shared lookup](project-documentation.md#paths-used-by-the-project-tools) for their locations.
 
 ## Traceability
 

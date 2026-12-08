@@ -1,31 +1,33 @@
 # Improvement Roadmap
 
-Canonical progress tracker. Reviewed: 2026-11-15, Asia/Tehran. All documented improvement packages use one permanent sequence, starting at **R1**.
+Canonical progress tracker. Reviewed: 2026-12-07, Asia/Tehran. All documented improvement packages use one permanent sequence, starting at **R1**.
 
 ## Current position
 
 | State | Position |
 |---|---|
-| Published runtime | Stable [1.9.0](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/tag/v1.9.0), release commit `24f989257f4eccbd5b3c4c98c7fe4242dfd1f264`. |
+| Published runtime | [Latest published stable release](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/latest). |
 | Local installation | Active **1.9.0**, verified 2026-11-15. All 82 installed files match the published ZIP byte-for-byte; offline installation PASS with no warnings. Previous 1.8.1 default backed up outside discovery; no assignments stopped. |
-| Review baseline | Main `31c0d83de94e81db40aeffd3bc1fc43d8e999ca8`, runtime 1.8.1 and UI/UX specialist 3.7.1; observed design-approval loss across a real task handoff, checked against retained records and validation code. See the [evidence boundaries](docs/improvement-implementation-plan.md#ui-decision-audit-baseline). |
-| Overall progress | **R1-R41 complete.** The counts track packages, not quality or coverage. |
-| Current phase | R40/R41 merged, released in 1.9.0 and installed locally. |
-| Next action | No approved implementation remains; allocate R42 only for a justified next improvement. |
-| Next unallocated ID | **R42**. Continue the same sequence for later improvements. |
-| Delivery state | Exact-revision hosted release baselines and native final-artifact Trivy passed. Published ZIP/checksum and installed parity verified; see 1.9.0 delivery evidence below. |
+| Review baseline | Main `31c0d83de94e81db40aeffd3bc1fc43d8e999ca8`, runtime 1.8.1 and UI/UX specialist 3.7.1; observed design-approval loss across a real task handoff, checked against retained records and validation code. See the [evidence boundaries](improvement-implementation-plan.md#ui-decision-audit-baseline). |
+| Overall progress | R1-R41 were delivered in prior versions. R42-R43 are included in the 1.9.1 source. |
+| Current phase | R42 README guidance and R43 document organization packaged for [1.9.1](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/tag/v1.9.1). |
+| Next action | Use the release record for publication evidence and the next free ID for future work. |
+| Next unallocated ID | **R44**. Continue the same sequence for later improvements. |
+| Delivery state | The [1.9.1 release record](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/tag/v1.9.1) identifies the published assets. Historical 1.9.0 delivery and installation evidence is retained below. |
 | Blockers / limits | No delivery blocker. Live Context7 coverage, conversation authenticity, subjective design quality and measured product speed/capacity remain outside this mechanism validation. |
 
-## Current cycle: R40-R41
+<a id="current-cycle-r40-r41"></a>
+
+## Delivered cycle: R40-R41
 
 | Priority | Package | Intended improvement | Status |
 |---|---|---|---|
-| 1 / High | [R40: Owner design-decision continuity](docs/improvement-implementation-plan.md#r40) | Preserve proposal, scoped delegation and approval provenance across tasks; prevent implementation permission from silently settling visual choices. | **Complete** |
-| 2 / High | [R41: Design acceptance bound to UI delivery](docs/improvement-implementation-plan.md#r41) | Carry applicable specialist design-acceptance obligations into Head completion; functional checks alone cannot establish owner-approved design. | **Complete** |
+| 1 / High | [R40: Owner design-decision continuity](improvement-implementation-plan.md#r40) | Preserve proposal, scoped delegation and approval provenance across tasks; prevent implementation permission from silently settling visual choices. | **Complete** |
+| 2 / High | [R41: Design acceptance bound to UI delivery](improvement-implementation-plan.md#r41) | Carry applicable specialist design-acceptance obligations into Head completion; functional checks alone cannot establish owner-approved design. | **Complete** |
 
 Execution order is **R40 -> R41**; R41 depends on R40's decision provenance. Use existing contracts, project state and specialist acceptance. New or materially redesigned interfaces need only unresolved, consequential choices clarified; an unchanged approved design and small compatible edits do not trigger repeated questions or approvals. Independent engineering and explicitly provisional previews can continue while design acceptance is pending.
 
-The [execution plan](docs/improvement-implementation-plan.md#current-execution-boundaries) defines scope, acceptance and bounded verification. This cycle adds no testing quota, mandatory multi-agent review, new design specialist or separate approval service. Current authority covers R40 commit/merge followed by local R41 implementation and related checks. R41 commit/merge, release 1.9.0 and local installation are authorized.
+The [execution plan](improvement-implementation-plan.md#current-execution-boundaries) records this delivered cycle's scope, acceptance and verification.
 
 ### R40 local acceptance — 2026-11-14
 
@@ -58,15 +60,15 @@ The [execution plan](docs/improvement-implementation-plan.md#current-execution-b
 
 | Priority | Package | Intended improvement | Status |
 |---|---|---|---|
-| 1 | [R35: Verification integrity](docs/improvement-implementation-plan.md#r35) | Detect weakened acceptance checks before a fresh passing receipt is used to claim completion. | **Complete** |
-| 2 | [R36: Version-matched documentation](docs/improvement-implementation-plan.md#r36) | Ground version-sensitive implementation in relevant sources; use Context7 preferentially with a valid fallback. | **Complete** |
-| 3 | [R37: Security acceptance binding](docs/improvement-implementation-plan.md#r37) | Turn a confirmed changed security boundary into retained, relevant acceptance/evidence obligations. | **Complete** |
-| 4 | [R38: Reuse and structural growth](docs/improvement-implementation-plan.md#r38) | Review the need for a new subsystem, runtime dependency or architectural boundary before adding maintenance cost. | **Complete** |
-| 5 | [R39: Measured operational readiness](docs/improvement-implementation-plan.md#r39) | Support performance, capacity and recovery claims with representative, scoped evidence. | **Complete** |
+| 1 | [R35: Verification integrity](improvement-implementation-plan.md#r35) | Detect weakened acceptance checks before a fresh passing receipt is used to claim completion. | **Complete** |
+| 2 | [R36: Version-matched documentation](improvement-implementation-plan.md#r36) | Ground version-sensitive implementation in relevant sources; use Context7 preferentially with a valid fallback. | **Complete** |
+| 3 | [R37: Security acceptance binding](improvement-implementation-plan.md#r37) | Turn a confirmed changed security boundary into retained, relevant acceptance/evidence obligations. | **Complete** |
+| 4 | [R38: Reuse and structural growth](improvement-implementation-plan.md#r38) | Review the need for a new subsystem, runtime dependency or architectural boundary before adding maintenance cost. | **Complete** |
+| 5 | [R39: Measured operational readiness](improvement-implementation-plan.md#r39) | Support performance, capacity and recovery claims with representative, scoped evidence. | **Complete** |
 
 Historical execution order was **R35 -> R36 -> R37 -> R38 -> R39**. R37 builds on R35's evidence-integrity controls; the other ordering was primarily prioritization and integration sequencing. Acceptance of a package is not permission to exceed the user's authorized scope.
 
-These packages address one reproduced control limitation (R35) and four evidenced coverage/execution gaps (R36-R39), not five proven product defects. No measured speed gain, product vulnerability or production-capacity result is claimed. Implementation steps, components and bounded verification belong in the [execution plan](docs/improvement-implementation-plan.md#execution-and-validation-boundaries).
+These packages address one reproduced control limitation (R35) and four evidenced coverage/execution gaps (R36-R39), not five proven product defects. No measured speed gain, product vulnerability or production-capacity result is claimed. Implementation steps, components and bounded verification belong in the [execution plan](improvement-implementation-plan.md#execution-and-validation-boundaries).
 
 ## Local acceptance evidence: R35-R39
 
@@ -102,47 +104,49 @@ Legacy aliases explain old conversations, PRs and technical references. In parti
 
 | ID | Legacy alias | Work / retained details | Status | Delivery / evidence |
 |---|---|---|---|---|
-| R1 | P0 | [Shared formats, trust limits and migration policy](docs/archive/improvement-roadmap-through-1.4.0.md#r1) | **Complete** | `1.3.0` / [PR #62](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/62) |
-| R2 | B1 | [Observable behavior contract](docs/archive/improvement-roadmap-through-1.4.0.md#r2) | **Complete** | `1.3.0` / [PR #63](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/63) |
-| R3 | B2 | [Behavior and acceptance propagation](docs/archive/improvement-roadmap-through-1.4.0.md#r3) | **Complete** | `1.3.0` / [PR #64](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/64) |
-| R4 | E1 | [Bounded execution-receipt collector](docs/archive/improvement-roadmap-through-1.4.0.md#r4) | **Complete** | `1.3.0` / [PR #65](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/65) |
-| R5 | E2 | [Receipt-backed completion validation](docs/archive/improvement-roadmap-through-1.4.0.md#r5) | **Complete** | `1.3.0` / [PR #66](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/66) |
-| R6 | S1 | [Specialist instruction compatibility](docs/archive/improvement-roadmap-through-1.4.0.md#r6) | **Complete** | `1.3.0` / [PR #67](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/67) |
-| R7 | S2 | [Specialist returns and Head acceptance](docs/archive/improvement-roadmap-through-1.4.0.md#r7) | **Complete** | `1.3.0` / [PR #68](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/68) |
-| R8 | I1 | [Portable workflow integration](docs/archive/improvement-roadmap-through-1.4.0.md#r8) | **Complete** | `1.3.0` / [PR #72](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/72) |
-| R9 | D1 | [User and maintainer guidance](docs/archive/improvement-roadmap-through-1.4.0.md#r9) | **Complete** | `1.3.0` / [PR #73](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/73) |
-| R10 | F1 (feedback) | [Skill feedback reporting](docs/archive/improvement-roadmap-through-1.4.0.md#r10) | **Complete** | `1.3.0` / [PR #73](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/73) |
-| R11 | R1 (1.3.1 cycle) | [Retained contract and completion controls](docs/archive/improvement-roadmap-through-1.4.0.md#r11) | **Complete** | `1.3.1` / [PR #77](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/77) |
-| R12 | R2 (1.3.1 cycle) | [Bounded platform discovery](docs/archive/improvement-roadmap-through-1.4.0.md#r12) | **Complete** | `1.3.1` / [PR #78](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/78) |
-| R13 | R3 (1.3.1 cycle) | [Consistent project-root ownership](docs/archive/improvement-roadmap-through-1.4.0.md#r13) | **Complete** | `1.3.1` / [PR #79](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/79) |
-| R14 | R4 (1.3.1 cycle) | [Accurate operational validation guidance](docs/archive/improvement-roadmap-through-1.4.0.md#r14) | **Complete** | `1.3.1` / [PR #80](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/80) |
-| R15 | Unnumbered 1.4.0 follow-up | [Native security and Trivy publication gate](docs/archive/improvement-roadmap-through-1.4.0.md#r15) | **Complete** | `1.4.0` / [PR #85](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/85) |
-| R16 | Unnumbered 1.4.0 follow-up | [Document/runtime and excluded-domain routing](docs/archive/improvement-roadmap-through-1.4.0.md#r16) | **Complete** | `1.4.0` / [PR #85](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/85) |
-| R17 | Unnumbered 1.4.0 follow-up | [Product installation and local runtime](docs/archive/improvement-roadmap-through-1.4.0.md#r17) | **Complete** | `1.4.0` / [PR #85](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/85) |
-| R18 | A1 | [Retained-state and contract continuity](docs/archive/improvement-roadmap-through-1.5.0.md#r18) | **Complete** | `1.5.0` / [PR #90](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/90) |
-| R19 | A2 | [Reliable routing and graph inputs](docs/archive/improvement-roadmap-through-1.5.0.md#r19) | **Complete** | `1.5.0` / [PR #91](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/91) |
-| R20 | A3 | [Version-bound dependency decisions](docs/archive/improvement-roadmap-through-1.5.0.md#r20) | **Complete** | `1.5.0` / [PR #92](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/92) |
-| R21 | A4 | [WordPress command output integrity](docs/archive/improvement-roadmap-through-1.5.0.md#r21) | **Complete** | `1.5.0` / [PR #93](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/93) |
-| R22 | A5 | [Stage-aware integration controls](docs/archive/improvement-roadmap-through-1.5.0.md#r22) | **Complete** | `1.5.0` / [PR #94](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/94) |
-| R23 | T1 | [Risk grounded in actual change](docs/archive/improvement-roadmap-through-1.6.0.md#r23) | **Complete** | `1.6.0` / [PR #100](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/100) |
-| R24 | T2 | [Lightweight specialist participation](docs/archive/improvement-roadmap-through-1.6.0.md#r24) | **Complete** | `1.6.0` / [PR #100](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/100) |
-| R25 | T3 | [Outcome- and stage-based verification](docs/archive/improvement-roadmap-through-1.6.0.md#r25) | **Complete** | `1.6.0` / [PR #100](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/100) |
-| R26 | T4 | [Bounded execution diagnostics](docs/archive/improvement-roadmap-through-1.6.0.md#r26) | **Complete** | `1.6.0` / [PR #100](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/100) |
-| R27 | T5 | [Change-aware CI and release checks](docs/archive/improvement-roadmap-through-1.6.0.md#r27) | **Complete** | `1.6.0` / [PR #100](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/100) |
-| R28 | H1 | [Same-contract specialist reassessment](docs/archive/improvement-roadmap-through-1.6.1.md#r28) | **Complete** | `1.6.1` / [PR #102](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/102) |
-| R29 | H2 | [Dynamic regression-test dependencies](docs/archive/improvement-roadmap-through-1.6.1.md#r29) | **Complete** | `1.6.1` / [PR #102](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/102) |
-| R30 | H3 | [Verified release recovery](docs/archive/improvement-roadmap-through-1.6.1.md#r30) | **Complete** | `1.6.1` / [PR #102](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/102) |
-| R31 | W1 (planning draft) | [Effect-based specialist participation](docs/improvement-implementation-plan.md#r31) | **Complete** | `1.7.0` / [PR #104](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/104); scoped selection, extracted route and full hosted checks passed. |
-| R32 | W2 (planning draft) | [Assignment-isolated skill updates](docs/improvement-implementation-plan.md#r32) | **Complete** | `1.7.0` / [PR #104](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/104); two-project continuation/migration, retained history, interruption protection, cleanup and extracted-package checks passed. |
-| R33 | None | [Consistent inspected specialist selection](docs/improvement-implementation-plan.md#r33) | **Complete** | `1.7.1` / [PR #107](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/107); specialist/routing agreement, affected extracted-package route and full hosted checks passed. |
-| R34 | None | [Bounded periodic specialist inventory](docs/improvement-implementation-plan.md#r34) | **Complete** | `1.7.1` / [PR #107](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/107); bounded retry, required-selection failure, interrupted/legacy inventory, preparation reuse/invalidation and full hosted checks passed. |
-| R35 | None | [Verification integrity and evidence protection](docs/improvement-implementation-plan.md#r35) | **Complete** | `1.8.0` / [PR #110](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/110); weakened-check, equivalent-replacement and stale-review scenarios passed. |
-| R36 | None | [Version-matched documentation with controlled Context7 retrieval](docs/improvement-implementation-plan.md#r36) | **Complete** | `1.8.0` / [PR #110](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/110); conditional routing and official/local fallback checked; no live-provider claim. |
-| R37 | None | [Security outcomes bound to change acceptance](docs/improvement-implementation-plan.md#r37) | **Complete** | `1.8.0` / [PR #110](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/110); missing protection, scanner-only substitution, denial-with-mutation and retained resume checked. |
-| R38 | None | [Evidence-based reuse and structural growth review](docs/improvement-implementation-plan.md#r38) | **Complete** | `1.8.0` / [PR #110](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/110); existing decision/diff review extended; no new detector or runtime dependency. |
-| R39 | None | [Measured performance, capacity and recovery](docs/improvement-implementation-plan.md#r39) | **Complete** | `1.8.0` / [PR #110](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/110); operational conditions and scoped context binding checked; no product capacity claim. |
-| R40 | None | [Owner design-decision continuity](docs/improvement-implementation-plan.md#r40) | **Complete** | [PR #115](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/115), merge `546ff26d747a424d4e20ad344c945aaebab10d91`; verified source, unreleased. |
-| R41 | None | [Design acceptance bound to UI delivery](docs/improvement-implementation-plan.md#r41) | **Complete** | [PR #116](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/116); released and installed as 1.9.0. |
+| R1 | P0 | [Shared formats, trust limits and migration policy](archive/improvement-roadmap-through-1.4.0.md#r1) | **Complete** | `1.3.0` / [PR #62](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/62) |
+| R2 | B1 | [Observable behavior contract](archive/improvement-roadmap-through-1.4.0.md#r2) | **Complete** | `1.3.0` / [PR #63](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/63) |
+| R3 | B2 | [Behavior and acceptance propagation](archive/improvement-roadmap-through-1.4.0.md#r3) | **Complete** | `1.3.0` / [PR #64](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/64) |
+| R4 | E1 | [Bounded execution-receipt collector](archive/improvement-roadmap-through-1.4.0.md#r4) | **Complete** | `1.3.0` / [PR #65](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/65) |
+| R5 | E2 | [Receipt-backed completion validation](archive/improvement-roadmap-through-1.4.0.md#r5) | **Complete** | `1.3.0` / [PR #66](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/66) |
+| R6 | S1 | [Specialist instruction compatibility](archive/improvement-roadmap-through-1.4.0.md#r6) | **Complete** | `1.3.0` / [PR #67](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/67) |
+| R7 | S2 | [Specialist returns and Head acceptance](archive/improvement-roadmap-through-1.4.0.md#r7) | **Complete** | `1.3.0` / [PR #68](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/68) |
+| R8 | I1 | [Portable workflow integration](archive/improvement-roadmap-through-1.4.0.md#r8) | **Complete** | `1.3.0` / [PR #72](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/72) |
+| R9 | D1 | [User and maintainer guidance](archive/improvement-roadmap-through-1.4.0.md#r9) | **Complete** | `1.3.0` / [PR #73](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/73) |
+| R10 | F1 (feedback) | [Skill feedback reporting](archive/improvement-roadmap-through-1.4.0.md#r10) | **Complete** | `1.3.0` / [PR #73](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/73) |
+| R11 | R1 (1.3.1 cycle) | [Retained contract and completion controls](archive/improvement-roadmap-through-1.4.0.md#r11) | **Complete** | `1.3.1` / [PR #77](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/77) |
+| R12 | R2 (1.3.1 cycle) | [Bounded platform discovery](archive/improvement-roadmap-through-1.4.0.md#r12) | **Complete** | `1.3.1` / [PR #78](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/78) |
+| R13 | R3 (1.3.1 cycle) | [Consistent project-root ownership](archive/improvement-roadmap-through-1.4.0.md#r13) | **Complete** | `1.3.1` / [PR #79](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/79) |
+| R14 | R4 (1.3.1 cycle) | [Accurate operational validation guidance](archive/improvement-roadmap-through-1.4.0.md#r14) | **Complete** | `1.3.1` / [PR #80](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/80) |
+| R15 | Unnumbered 1.4.0 follow-up | [Native security and Trivy publication gate](archive/improvement-roadmap-through-1.4.0.md#r15) | **Complete** | `1.4.0` / [PR #85](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/85) |
+| R16 | Unnumbered 1.4.0 follow-up | [Document/runtime and excluded-domain routing](archive/improvement-roadmap-through-1.4.0.md#r16) | **Complete** | `1.4.0` / [PR #85](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/85) |
+| R17 | Unnumbered 1.4.0 follow-up | [Product installation and local runtime](archive/improvement-roadmap-through-1.4.0.md#r17) | **Complete** | `1.4.0` / [PR #85](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/85) |
+| R18 | A1 | [Retained-state and contract continuity](archive/improvement-roadmap-through-1.5.0.md#r18) | **Complete** | `1.5.0` / [PR #90](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/90) |
+| R19 | A2 | [Reliable routing and graph inputs](archive/improvement-roadmap-through-1.5.0.md#r19) | **Complete** | `1.5.0` / [PR #91](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/91) |
+| R20 | A3 | [Version-bound dependency decisions](archive/improvement-roadmap-through-1.5.0.md#r20) | **Complete** | `1.5.0` / [PR #92](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/92) |
+| R21 | A4 | [WordPress command output integrity](archive/improvement-roadmap-through-1.5.0.md#r21) | **Complete** | `1.5.0` / [PR #93](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/93) |
+| R22 | A5 | [Stage-aware integration controls](archive/improvement-roadmap-through-1.5.0.md#r22) | **Complete** | `1.5.0` / [PR #94](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/94) |
+| R23 | T1 | [Risk grounded in actual change](archive/improvement-roadmap-through-1.6.0.md#r23) | **Complete** | `1.6.0` / [PR #100](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/100) |
+| R24 | T2 | [Lightweight specialist participation](archive/improvement-roadmap-through-1.6.0.md#r24) | **Complete** | `1.6.0` / [PR #100](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/100) |
+| R25 | T3 | [Outcome- and stage-based verification](archive/improvement-roadmap-through-1.6.0.md#r25) | **Complete** | `1.6.0` / [PR #100](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/100) |
+| R26 | T4 | [Bounded execution diagnostics](archive/improvement-roadmap-through-1.6.0.md#r26) | **Complete** | `1.6.0` / [PR #100](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/100) |
+| R27 | T5 | [Change-aware CI and release checks](archive/improvement-roadmap-through-1.6.0.md#r27) | **Complete** | `1.6.0` / [PR #100](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/100) |
+| R28 | H1 | [Same-contract specialist reassessment](archive/improvement-roadmap-through-1.6.1.md#r28) | **Complete** | `1.6.1` / [PR #102](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/102) |
+| R29 | H2 | [Dynamic regression-test dependencies](archive/improvement-roadmap-through-1.6.1.md#r29) | **Complete** | `1.6.1` / [PR #102](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/102) |
+| R30 | H3 | [Verified release recovery](archive/improvement-roadmap-through-1.6.1.md#r30) | **Complete** | `1.6.1` / [PR #102](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/102) |
+| R31 | W1 (planning draft) | [Effect-based specialist participation](improvement-implementation-plan.md#r31) | **Complete** | `1.7.0` / [PR #104](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/104); scoped selection, extracted route and full hosted checks passed. |
+| R32 | W2 (planning draft) | [Assignment-isolated skill updates](improvement-implementation-plan.md#r32) | **Complete** | `1.7.0` / [PR #104](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/104); two-project continuation/migration, retained history, interruption protection, cleanup and extracted-package checks passed. |
+| R33 | None | [Consistent inspected specialist selection](improvement-implementation-plan.md#r33) | **Complete** | `1.7.1` / [PR #107](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/107); specialist/routing agreement, affected extracted-package route and full hosted checks passed. |
+| R34 | None | [Bounded periodic specialist inventory](improvement-implementation-plan.md#r34) | **Complete** | `1.7.1` / [PR #107](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/107); bounded retry, required-selection failure, interrupted/legacy inventory, preparation reuse/invalidation and full hosted checks passed. |
+| R35 | None | [Verification integrity and evidence protection](improvement-implementation-plan.md#r35) | **Complete** | `1.8.0` / [PR #110](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/110); weakened-check, equivalent-replacement and stale-review scenarios passed. |
+| R36 | None | [Version-matched documentation with controlled Context7 retrieval](improvement-implementation-plan.md#r36) | **Complete** | `1.8.0` / [PR #110](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/110); conditional routing and official/local fallback checked; no live-provider claim. |
+| R37 | None | [Security outcomes bound to change acceptance](improvement-implementation-plan.md#r37) | **Complete** | `1.8.0` / [PR #110](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/110); missing protection, scanner-only substitution, denial-with-mutation and retained resume checked. |
+| R38 | None | [Evidence-based reuse and structural growth review](improvement-implementation-plan.md#r38) | **Complete** | `1.8.0` / [PR #110](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/110); existing decision/diff review extended; no new detector or runtime dependency. |
+| R39 | None | [Measured performance, capacity and recovery](improvement-implementation-plan.md#r39) | **Complete** | `1.8.0` / [PR #110](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/110); operational conditions and scoped context binding checked; no product capacity claim. |
+| R40 | None | [Owner design-decision continuity](improvement-implementation-plan.md#r40) | **Complete** | [PR #115](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/115), merge `546ff26d747a424d4e20ad344c945aaebab10d91`; verified source, unreleased. |
+| R41 | None | [Design acceptance bound to UI delivery](improvement-implementation-plan.md#r41) | **Complete** | [PR #116](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/116); released and installed as 1.9.0. |
+| R42 | None | [Project README defaults and owner preferences](improvement-implementation-plan.md#r42) | **Implemented for 1.9.1** | [Product README guidance](../references/project-state-and-traceability.md#project-readme). |
+| R43 | None | [Project document roles and path compatibility](improvement-implementation-plan.md#r43) | **Implemented for 1.9.1** | Extracted package passed mixed-layout bootstrap, routing, handoff, resume and conflict checks. [Document catalog](../references/project-documentation.md). |
 
 ## Numbering policy
 
@@ -153,7 +157,7 @@ Legacy aliases explain old conversations, PRs and technical references. In parti
 
 ## Scope and execution rules
 
-- Current authorization covers R40 commit/merge followed by local R41 implementation and necessary related verification. The planning documents were merged in [PR #114](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/114). R41 commit/merge, release 1.9.0 and local installation are authorized. Preserve real assignments and local edits.
+- R42 covers the product README. R43 covers project documents, their runtime discovery and the maintainer repository's documentation layout.
 - Work on one package at a time. Record its branch/PR, relevant checks, acceptance, blocker and next action at meaningful transitions.
 - Preserve Head authority, the sole UI/UX specialist, risk floors, required findings, scoped evidence freshness and current-source checks for new tasks.
 - Reuse existing preparation caching, test selection and valid evidence. Add only meaningful missing regressions; no test-count target, coverage quota, model evaluation or new framework.

@@ -48,6 +48,46 @@ class PortableIntegrationTests(unittest.TestCase):
         self.git("config", "user.name", "Portable Integration Fixture")
         self.git("config", "user.email", "i1@example.invalid")
 
+    def test_installed_document_roles_survive_mixed_layout_and_owner_choices(self):
+        docs = self.product / "docs"
+        docs.mkdir()
+        (self.product / "STATUS.md").write_text("# Active milestone\n", encoding="utf-8")
+        (docs / "brief.md").write_text("# Product\n\n## Invariants\n- Preserve invoices.\n", encoding="utf-8")
+        (docs / "DESIGN.md").write_text("# Approved design\n", encoding="utf-8")
+        bindings = {"PROJECT.md": "docs/brief.md", "PROJECT_GRAPH.md": "docs/ARCHITECTURE.md"}
+        (docs / "document-paths.json").write_text(json.dumps(bindings), encoding="utf-8")
+        self.git("add", "STATUS.md", "docs")
+        self.git("commit", "-qm", "Record project documents")
+        args = ("--root", self.product, "--profile", "significant", "--objective", "Deliver invoices",
+                "--architecture", "Single process", "--stack", "Python", "--graph-summary", "App uses storage", "--json")
+        preview = self.cli("bootstrap_project.py", *args, "--dry-run")
+        self.assertIn("docs/ARCHITECTURE.md", preview["created_or_planned"])
+        self.assertFalse((docs / "ARCHITECTURE.md").exists())
+        self.cli("bootstrap_project.py", *args)
+        self.assertIn("App uses storage", (docs / "ARCHITECTURE.md").read_text(encoding="utf-8"))
+        self.assertFalse((docs / "STATUS.md").exists())
+        self.assertFalse((docs / "PROJECT_GRAPH.md").exists())
+        route = self.cli("context_router.py", "--root", self.product, "--task", "Review the dashboard",
+                         "--complexity", "large", "--specialist", "ui-ux-skill", "--json")
+        for path in ("STATUS.md", "docs/brief.md", "docs/ARCHITECTURE.md", "docs/DESIGN.md"):
+            self.assertIn(path, route["context_plan"]["load"])
+        self.assertIn("docs/brief.md", route["project"]["invariant_sources"])
+        handoff = self.cli("project_state.py", "handoff", "--root", self.product, "--json")
+        self.assertEqual(handoff["state"]["documents"]["PROJECT.md"]["path"], "docs/brief.md")
+        self.assertIn("docs/ARCHITECTURE.md", handoff["markdown"])
+        resume = self.cli("resume_context.py", "--root", self.product, "--json")
+        self.assertIn("docs/DESIGN.md", [doc["name"] for doc in resume["documents"]])
+        self.assertIn("docs/brief.md", resume["resume_order"])
+        self.assertEqual(resume["resume_order"].count("docs/ARCHITECTURE.md"), 1)
+
+        (docs / "STATUS.md").write_text("# Different status\n", encoding="utf-8")
+        blocked = self.cli("bootstrap_project.py", *args, "--force", expected=2)
+        self.assertIn("Ambiguous STATUS.md", blocked["error"])
+        self.assertEqual((self.product / "STATUS.md").read_text(encoding="utf-8"), "# Active milestone\n")
+        resumed = self.cli("resume_context.py", "--root", self.product, "--json")
+        self.assertTrue(any("Ambiguous STATUS.md" in message for message in resumed["warnings"]))
+        self.assertNotIn("STATUS.md", resumed["resume_order"])
+
     def test_installed_readiness_rejects_partial_or_legacy_release_evidence(self):
         version = (self.installed / "VERSION").read_text(encoding="utf-8").strip()
         report = {"schema_version": 2, "version": version, "commit": "a" * 40,

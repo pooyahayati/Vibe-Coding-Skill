@@ -1,8 +1,8 @@
 # Closed improvement history through 1.4.0
 
-Roadmap IDs were normalized on 2026-10-16 to the permanent R sequence. See the [canonical register](../../ROADMAP.md#roadmap-register) for legacy aliases. Recorded outcomes, evidence and delivery identities are unchanged; old heading anchors remain available. Finding IDs and runtime/schema identifiers retain their separate meaning.
+Roadmap IDs were normalized on 2026-10-16 to the permanent R sequence. See the [canonical register](../ROADMAP.md#roadmap-register) for legacy aliases. Recorded outcomes, evidence and delivery identities are unchanged; old heading anchors remain available. Finding IDs and runtime/schema identifiers retain their separate meaning.
 
-Historical snapshot preserved from source commit `95296ca44b18d58d533cad29864cb05a0d0aeada` during the 2026-10-07 documentation cleanup. This is closed history, not active work or current installation evidence. Use the [current roadmap](../../ROADMAP.md) and [implementation index](../improvement-implementation-plan.md) for present status and runtime guidance. Relative links and roadmap package IDs have been normalized; recorded specifications, outcomes and delivery hashes are retained.
+Historical snapshot preserved from source commit `95296ca44b18d58d533cad29864cb05a0d0aeada` during the 2026-10-07 documentation cleanup. This is closed history, not active work or current installation evidence. Use the [current roadmap](../ROADMAP.md) and [implementation index](../improvement-implementation-plan.md) for present status and runtime guidance. Relative links and roadmap package IDs have been normalized; recorded specifications, outcomes and delivery hashes are retained.
 
 # Vibe Coding Skill Improvement Implementation Plan
 

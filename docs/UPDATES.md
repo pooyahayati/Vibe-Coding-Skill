@@ -4,6 +4,12 @@ User-facing release summaries; [CHANGELOG.md](CHANGELOG.md) retains technical hi
 
 From `1.0.0`, publication requires no model evaluation/provider key. Recent releases include a verified portable ZIP and checksum; publication does not update local installations. The pre-1.0 entries below describe historical policies, not current release requirements.
 
+## 1.9.1 — Easier-to-find project documentation
+
+- Start with a short README that helps a new user complete one useful action. Reuse the owner's choices for the header image, author and license.
+- Keep detailed guides in `docs/` when needed. Existing document locations remain supported across project setup, handoff and resume.
+- Find this skill's installation, update, security and contributor guides through its repository README.
+
 ## 1.9.0 — Preserve design decisions through delivery
 
 - Keep proposed choices, scoped delegation and owner approval distinct across tasks, specialist handoffs and resume.

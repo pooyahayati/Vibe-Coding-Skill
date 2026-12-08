@@ -14,6 +14,11 @@ from html.parser import HTMLParser
 from pathlib import Path, PureWindowsPath
 from typing import Any
 
+try:
+    import project_documents
+except ModuleNotFoundError:  # Imported from a repository checkout instead of the CLI.
+    from scripts import project_documents
+
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "config" / "context-routing.json"
 TEXT_SUFFIXES = {
@@ -31,15 +36,6 @@ EXCLUDED_DIRS = {
     ".git", "node_modules", "vendor", "dist", "build", ".next",
     ".cache", ".venv", "venv", "__pycache__",
 }
-PROJECT_DOCS = [
-    "AGENTS.md",
-    "STATUS.md",
-    "PROJECT.md",
-    "ARCHITECTURE.md",
-    "PROJECT_GRAPH.md",
-    "ROADMAP.md",
-    "README.md",
-]
 MONOREPO_CONTAINERS = {"apps", "packages", "services", "plugins", "themes"}
 WORDPRESS_SCOPED_CONTAINERS = {
     ("wp-content", "plugins"),
@@ -931,11 +927,13 @@ def detected_project_invariants(
     root: Path,
     agent_docs: list[str] | None = None,
     inspection: dict[str, Any] | None = None,
+    document_paths: dict[str, str | None] | None = None,
 ) -> list[dict[str, str]]:
     rows: list[dict[str, str]] = []
     sources = list(agent_docs or [])
-    sources.extend(["PROJECT.md", "ARCHITECTURE.md", "STATUS.md"])
-    sources = [name for name in dict.fromkeys(sources) if (root / name).exists()]
+    documents = document_paths or project_documents.paths(root)
+    sources.extend(documents[role] for role in ("PROJECT.md", "ARCHITECTURE.md", "STATUS.md") if documents[role])
+    sources = [name for name in dict.fromkeys(sources) if (root / name).is_file()]
     for name, text in scan_texts(root, sources, 120, 262_144, 1_048_576, inspection):
         for value in extract_invariants(text):
             rows.append({"source": name, "text": value})
@@ -948,26 +946,28 @@ def persistent_context(
     paths: list[str],
     complexity: str,
     tier: int,
+    document_paths: dict[str, str | None] | None = None,
 ) -> list[dict[str, str]]:
-    present = [name for name in PROJECT_DOCS if (root / name).exists()]
+    documents = document_paths or project_documents.paths(root)
+    present = {role: rel for role, rel in documents.items() if rel and (root / rel).is_file()}
     agent_docs = applicable_agent_docs(root, files, paths)
     selected: list[str] = list(agent_docs)
     if complexity in {"medium", "large"} or tier >= 2:
         for name in ("STATUS.md", "PROJECT.md"):
             if name in present:
-                selected.append(name)
+                selected.append(present[name])
     if complexity in {"medium", "large"}:
         for name in ("ARCHITECTURE.md", "PROJECT_GRAPH.md"):
             if name in present:
-                selected.append(name)
+                selected.append(present[name])
     if tier >= 2 and "ROADMAP.md" in present:
-        selected.append("ROADMAP.md")
+        selected.append(present["ROADMAP.md"])
     if (
         tier >= 1
         and "README.md" in present
         and not any(Path(name).name != "AGENTS.md" for name in selected)
     ):
-        selected.append("README.md")
+        selected.append(present["README.md"])
     return [
         {
             "path": name,
@@ -977,7 +977,7 @@ def persistent_context(
                 if Path(name).name == "AGENTS.md"
                 else (
                     "project invariant/current-state source"
-                    if Path(name).name in {"STATUS.md", "PROJECT.md"}
+                    if name in (present.get("STATUS.md"), present.get("PROJECT.md"))
                     else "architecture/impact source"
                 )
             ),
@@ -1115,13 +1115,16 @@ def plan(
     scope = change_scope(paths, risk, area_roots)
 
     agent_docs = applicable_agent_docs(root, files, paths)
-    detected_invariants = detected_project_invariants(root, agent_docs, scans["invariants"])
+    document_conflicts = []
+    document_paths = project_documents.paths(root, document_conflicts)
+    detected_invariants = detected_project_invariants(root, agent_docs, scans["invariants"], document_paths)
     routing_uncertainties = [
         f"{name} inspection incomplete: " + ", ".join(f"{key}={report[key]}" for key in (
             "truncated_files", "unreadable_files", "skipped_file_limit", "skipped_byte_limit") if report[key])
         for name, report in scans.items()
         if any(report[key] for key in ("truncated_files", "unreadable_files", "skipped_file_limit", "skipped_byte_limit"))
     ]
+    routing_uncertainties.extend(document_conflicts)
     core_mode = selected_core_mode(int(risk["tier"]))
     core_refs = list(config["core_context"][core_mode])
     if "version-sensitive" in normalized_context_facts.get("concern", []):
@@ -1172,13 +1175,23 @@ def plan(
             integrations.extend(pack.get("integration_points", []))
         specialists.extend(pack.get("optional_specialists", []))
 
+    required_specialists = specialist_manager.select_specialists(
+        task, paths, normalized_context_facts, explicit=explicit_specialists, stage=stage, risk_facts=risk_facts,
+        guidance_evidence=guidance_evidence, risk_assessment=risk,
+        inspection_complete=not routing_uncertainties and bool(touched), domain_effects=domain_effects)
     persistent = persistent_context(
         root,
         files,
         paths,
         str(complexity["level"]),
         int(risk["tier"]),
+        document_paths,
     )
+    design = document_paths["DESIGN.md"]
+    if (design and (root / design).is_file()
+            and any(row["id"] == "ui-ux-skill" for row in required_specialists)
+            and not any(entry["path"] == design for entry in persistent)):
+        persistent.append({"path": design, "mode": "relevant-sections", "reason": "product design handbook"})
     pack_paths = [row["path"] for row in selected_rows]
     load_paths = list(
         dict.fromkeys(
@@ -1235,10 +1248,7 @@ def plan(
         "interactions": interactions,
         "integration_points": sorted(set(integrations)),
         "optional_specialists": sorted(set(specialists)),
-        "required_specialists": specialist_manager.select_specialists(
-            task, paths, normalized_context_facts, explicit=explicit_specialists, stage=stage, risk_facts=risk_facts,
-            guidance_evidence=guidance_evidence, risk_assessment=risk,
-            inspection_complete=not routing_uncertainties and bool(touched), domain_effects=domain_effects),
+        "required_specialists": required_specialists,
         "lifecycle": {"stage_owner": "vibe-coding-skill", "stages": load_specialist_manager().registry()["lifecycle"],
                       "rule": "Stage selects the assignment boundary, not all specialists. Reuse settled work; apply only relevant stage controls."},
         "context_plan": {
@@ -1375,4 +1385,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except project_documents.DocumentLayoutError as exc:
+        raise SystemExit(str(exc))

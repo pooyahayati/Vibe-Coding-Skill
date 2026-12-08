@@ -16,17 +16,9 @@ import github_traceability
 import local_workspace
 import behavior_contract
 import context_router
+import project_documents
 
-DOCS = [
-    "STATUS.md",
-    "PROJECT.md",
-    "ROADMAP.md",
-    "ARCHITECTURE.md",
-    "DESIGN.md",
-    "PROJECT_GRAPH.md",
-    "AGENTS.md",
-    "README.md",
-]
+DOCS = project_documents.ROLES
 
 
 def run_git(root: Path, *args: str) -> tuple[int, str]:
@@ -76,8 +68,9 @@ def current_state(root: Path, task_contract=None, completion_report=None, delive
         "github": github_traceability.detect(root),
         "project": project_meta,
         "documents": {
-            name: {"present": (root / name).exists(), "sha256": file_hash(root / name)}
-            for name in DOCS
+            role: {"path": rel, "present": bool(rel and (root / rel).is_file()),
+                   "sha256": file_hash(root / rel) if rel else None}
+            for role, rel in project_documents.paths(root).items()
         },
     }
     if reconcile_recovery is not None:
@@ -287,7 +280,9 @@ def compare(previous: dict[str, Any] | None, current: dict[str, Any]) -> dict[st
     previous_docs = previous.get("documents", {})
     current_docs = current.get("documents", {})
     for name in DOCS:
-        if previous_docs.get(name, {}).get("sha256") != current_docs.get(name, {}).get("sha256"):
+        old, new = previous_docs.get(name, {}), current_docs.get(name, {})
+        if (old.get("sha256") != new.get("sha256")
+                or (old.get("present") and new.get("present") and old.get("path", name) != new.get("path", name))):
             changes.append(f"{name} changed")
     return {"baseline_exists": True, "changes": changes}
 
@@ -319,7 +314,7 @@ def drift(root: Path, **task_options) -> dict[str, Any]:
 
 def handoff_markdown(state: dict[str, Any]) -> str:
     project = state.get("project") or {}
-    objective = project.get("current_objective") or "Read STATUS.md / PROJECT.md if present."
+    objective = project.get("current_objective") or "Read the available project documents below."
     graph = state.get("graph") or {}
     github = state.get("github") or {}
     git_state = state.get("git") or {}
@@ -335,7 +330,8 @@ def handoff_markdown(state: dict[str, Any]) -> str:
         f"- GitHub repository: {github.get('repository')}",
         "",
         "Resume order:",
-        "STATUS.md -> PROJECT.md -> ROADMAP.md -> ARCHITECTURE.md -> DESIGN.md (if present) -> PROJECT_GRAPH.md -> AGENTS.md -> GitHub -> source/tests",
+        " -> ".join(dict.fromkeys([row.get("path", role) for role, row in state.get("documents", {}).items()
+                                  if row.get("present")] + ["GitHub", "source/tests"])),
         "",
         "This file is local operational state. Do not commit it to the project repository.",
         "",

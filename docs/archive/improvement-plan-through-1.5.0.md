@@ -1,8 +1,8 @@
 # Improvement Implementation and Acceptance Index
 
-Roadmap IDs were normalized on 2026-10-16 to the permanent R sequence. See the [canonical register](../../ROADMAP.md#roadmap-register) for legacy aliases. Recorded outcomes, evidence and delivery identities are unchanged; old heading anchors remain available. Finding IDs and runtime/schema identifiers retain their separate meaning.
+Roadmap IDs were normalized on 2026-10-16 to the permanent R sequence. See the [canonical register](../ROADMAP.md#roadmap-register) for legacy aliases. Recorded outcomes, evidence and delivery identities are unchanged; old heading anchors remain available. Finding IDs and runtime/schema identifiers retain their separate meaning.
 
-Historical snapshot from source commit `e75a8cae9f27c3e5f6305fb5e14523ed9fe06401`, archived on 2026-10-15. Recorded phase, next-action, runtime and installation statements below describe their original dates, not current work. Relative links and roadmap package IDs have been normalized; closed specifications and verification evidence are preserved. See the [current roadmap](../../ROADMAP.md) and [implementation index](../improvement-implementation-plan.md).
+Historical snapshot from source commit `e75a8cae9f27c3e5f6305fb5e14523ed9fe06401`, archived on 2026-10-15. Recorded phase, next-action, runtime and installation statements below describe their original dates, not current work. Relative links and roadmap package IDs have been normalized; closed specifications and verification evidence are preserved. See the [current roadmap](../ROADMAP.md) and [implementation index](../improvement-implementation-plan.md).
 
 Current progress is maintained only in [ROADMAP.md](improvement-roadmap-through-1.5.0.md). This page specifies the five remediation packages, implementation boundaries and acceptance criteria. Historical packages remain delivered and retain their original evidence.
 
@@ -178,4 +178,4 @@ Extend affected regressions only for meaningful uncovered failures. Run existing
 
 ## Implementation and delivery handling
 
-Use one writer for shared contracts and the existing stack/specialists. Keep approved work on an isolated branch, runtime mirrors synchronized and generated reports/state outside product source. Record changed behavior, relevant results, limits and actual Git state. Merge, publication and installation need their applicable authorization; a local draft or version string proves none of them. [Contributor guidance](../../CONTRIBUTING.md).
+Use one writer for shared contracts and the existing stack/specialists. Keep approved work on an isolated branch, runtime mirrors synchronized and generated reports/state outside product source. Record changed behavior, relevant results, limits and actual Git state. Merge, publication and installation need their applicable authorization; a local draft or version string proves none of them. [Contributor guidance](../CONTRIBUTING.md).

@@ -1,10 +1,10 @@
 # Implementation Archive through 1.6.0
 
-Roadmap IDs were normalized on 2026-10-16 to the permanent R sequence. See the [canonical register](../../ROADMAP.md#roadmap-register) for legacy aliases. Recorded outcomes, evidence and delivery identities are unchanged; old heading anchors remain available. Finding IDs and runtime/schema identifiers retain their separate meaning.
+Roadmap IDs were normalized on 2026-10-16 to the permanent R sequence. See the [canonical register](../ROADMAP.md#roadmap-register) for legacy aliases. Recorded outcomes, evidence and delivery identities are unchanged; old heading anchors remain available. Finding IDs and runtime/schema identifiers retain their separate meaning.
 
-Archived on 2026-10-16 after R23-R27 shipped in 1.6.0. The status, approval, next-action and concern statements below are historical snapshots. The partial-release concern is superseded by current F3/R30. Use the [current roadmap](../../ROADMAP.md) and [implementation plan](../improvement-implementation-plan.md) for active work.
+Archived on 2026-10-16 after R23-R27 shipped in 1.6.0. The status, approval, next-action and concern statements below are historical snapshots. The partial-release concern is superseded by current F3/R30. Use the [current roadmap](../ROADMAP.md) and [implementation plan](../improvement-implementation-plan.md) for active work.
 
-Progress and the next action are maintained only in [ROADMAP.md](../../ROADMAP.md). This document prepares the five approved R23-R27 corrections; it does not implement them or authorize publication/installation. Follow the roadmap order and retain one owner for shared policy/state changes.
+Progress and the next action are maintained only in [ROADMAP.md](../ROADMAP.md). This document prepares the five approved R23-R27 corrections; it does not implement them or authorize publication/installation. Follow the roadmap order and retain one owner for shared policy/state changes.
 
 ## Confirmed audit findings
 
@@ -142,4 +142,4 @@ The current instruction system already supports scoped evidence reuse, recovery 
 
 ## Delivered specifications
 
-Closed [R18-R22 specifications and evidence](improvement-plan-through-1.5.0.md), [earlier implementation history](improvement-plan-through-1.4.0.md) and [delivery records](improvement-roadmap-through-1.5.0.md) remain available. Their old next-action/installation statements are historical snapshots. The [current roadmap](../../ROADMAP.md) is the only progress tracker.
+Closed [R18-R22 specifications and evidence](improvement-plan-through-1.5.0.md), [earlier implementation history](improvement-plan-through-1.4.0.md) and [delivery records](improvement-roadmap-through-1.5.0.md) remain available. Their old next-action/installation statements are historical snapshots. The [current roadmap](../ROADMAP.md) is the only progress tracker.

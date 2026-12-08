@@ -6,13 +6,13 @@ The bootstrap utility creates only durable state justified by the selected proje
 
 Profiles:
 
-- `minimal`: STATUS only.
-- `standard`: STATUS + PROJECT when product facts are available.
-- `significant`: standard + ARCHITECTURE and PROJECT_GRAPH when technical facts are available.
+- `minimal`: no product document for a one-session task. Use `--handoff` for continuing work; milestones, multi-agent work or an existing status also select STATUS.
+- `standard`: adds PROJECT when product facts are available.
+- `significant`: adds ARCHITECTURE when technical facts are available. Keep a supplied graph summary there by default; select `--separate-graph` for an independent map or reuse the existing one.
 - `critical`: significant + ROADMAP when real milestones are available.
 - `--multi-agent`: AGENTS only when an explicit agent ownership plan is supplied.
 
-The tool is non-destructive by default and skips an existing file.
+Preview with `--dry-run`. The [document path rules](project-documentation.md#paths-used-by-the-project-tools) preserve existing locations and choose `docs/` for new human documents. Bootstrap skips existing files by default. Update an existing section directly when a role is shared.
 
 It also refuses to create a document when the facts required for that document are unknown. This prevents empty/decorative project memory.
 

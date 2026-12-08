@@ -10,6 +10,7 @@ from datetime import date
 from pathlib import Path
 
 import local_workspace
+import project_documents
 
 PROFILE_DOCS = {
     "minimal": ["STATUS.md"],
@@ -27,18 +28,6 @@ def in_git_repo(root: Path) -> bool:
         capture_output=True,
     )
     return p.returncode == 0 and p.stdout.strip() == "true"
-
-
-def write_if_safe(path: Path, content: str | None, force: bool, created: list[str], skipped: list[str]) -> None:
-    if content is None:
-        skipped.append(f"{path.name}: insufficient known context")
-        return
-    if path.exists() and not force:
-        skipped.append(f"{path.name}: exists")
-        return
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content.rstrip() + "\n", encoding="utf-8")
-    created.append(path.name)
 
 
 def project_doc(ns: argparse.Namespace) -> str | None:
@@ -173,6 +162,8 @@ def main() -> int:
     ap.add_argument("--stack")
     ap.add_argument("--architecture")
     ap.add_argument("--graph-summary")
+    ap.add_argument("--separate-graph", action="store_true", help="Maintain a standalone dependency map")
+    ap.add_argument("--handoff", action="store_true", help="Keep a status document for continued work")
     ap.add_argument("--milestones")
     ap.add_argument("--multi-agent", action="store_true")
     ap.add_argument("--agent-plan")
@@ -187,6 +178,11 @@ def main() -> int:
     if not in_git_repo(root):
         raise SystemExit("bootstrap requires a Git working tree")
 
+    try:
+        paths = project_documents.paths(root)
+    except project_documents.DocumentLayoutError as exc:
+        print(json.dumps({"error": str(exc)}) if ns.json else str(exc))
+        return 2
     ns.project_name = ns.project_name or root.name
     docs: dict[str, str | None] = {
         "STATUS.md": status_doc(ns),
@@ -200,14 +196,51 @@ def main() -> int:
     wanted = list(PROFILE_DOCS[ns.profile])
     if ns.multi_agent:
         wanted.append("AGENTS.md")
+    status_path = paths["STATUS.md"]
+    if not (ns.handoff or ns.multi_agent or ns.milestones or (status_path and (root / status_path).is_file())):
+        wanted.remove("STATUS.md")
+    if "PROJECT_GRAPH.md" in wanted:
+        graph_path = paths["PROJECT_GRAPH.md"]
+        arch_path = paths["ARCHITECTURE.md"]
+        new_default_graph = graph_path == "docs/PROJECT_GRAPH.md" and not (root / graph_path).is_file()
+        if arch_path and (graph_path == arch_path or (new_default_graph and not ns.separate_graph)):
+            wanted.remove("PROJECT_GRAPH.md")
+            if ns.graph_summary:
+                architecture = docs["ARCHITECTURE.md"] or "# Architecture\n"
+                docs["ARCHITECTURE.md"] = architecture.rstrip() + "\n\n## Component map\n\n" + ns.graph_summary
 
     created: list[str] = []
     skipped: list[str] = []
 
-    if not ns.dry_run:
-        for name in wanted:
-            write_if_safe(root / name, docs[name], ns.force, created, skipped)
+    writes = {}
+    for role in wanted:
+        rel = paths[role]
+        if rel is None:
+            skipped.append(f"{role}: omitted by project")
+            continue
+        path = root / rel
+        owners = {key for key, value in paths.items() if value == rel}
+        new_architecture_map = owners == {"ARCHITECTURE.md", "PROJECT_GRAPH.md"} and not path.exists()
+        if docs[role] is None:
+            skipped.append(f"{rel}: insufficient known context")
+        elif len(owners) > 1 and not new_architecture_map:
+            skipped.append(f"{rel}: shared document; edit the relevant section")
+        elif path.exists() and (not ns.force or rel not in (role, f"docs/{role}") or path.resolve() != path):
+            skipped.append(f"{rel}: exists")
+        else:
+            created.append(rel)
+            writes[path] = docs[role]
 
+    if not ns.dry_run:
+        for path, content in writes.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                with path.open("w" if ns.force else "x", encoding="utf-8") as stream:
+                    stream.write(content.rstrip() + "\n")
+            except FileExistsError:
+                rel = path.relative_to(root).as_posix()
+                created.remove(rel)
+                skipped.append(f"{rel}: exists")
         local = local_workspace.initialize(root)
         state_path = Path(local["workspace"]) / "state" / "project.json"
         if not state_path.exists() or ns.force:
@@ -223,13 +256,6 @@ def main() -> int:
         else:
             skipped.append(f"local-state:{state_path}: exists")
     else:
-        for name in wanted:
-            if docs[name] is None:
-                skipped.append(f"{name}: insufficient known context")
-            elif (root / name).exists() and not ns.force:
-                skipped.append(f"{name}: exists")
-            else:
-                created.append(name)
         planned = local_workspace.project_workspace(root, create=False) / "state" / "project.json"
         created.append(f"local-state:{planned} (planned)")
 
