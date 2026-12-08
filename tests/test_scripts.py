@@ -1459,7 +1459,7 @@ class BenchmarkScoringTests(unittest.TestCase):
 class CISelectionTests(unittest.TestCase):
     def test_overview_instructions_unknown_and_release_are_distinct(self):
         mod = load_script("ci_scope.py")
-        overview = mod.select(["README.md", "ROADMAP.md"], "pull_request")
+        overview = mod.select(["README.md", "ROADMAP.md", "docs/ROADMAP.md", "docs/HOW_TO_INSTALL.md"], "pull_request")
         self.assertEqual(overview["mode"], "overview")
         self.assertFalse(overview["cross_platform"])
         self.assertEqual(overview["tests"], [])
@@ -1970,6 +1970,26 @@ class ReleaseReadinessTests(unittest.TestCase):
 
 
 class BootstrapTests(unittest.TestCase):
+    def test_document_bindings_reuse_sources_and_reject_invalid_or_missing_replacements(self):
+        layout = load_script("project_documents.py")
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            docs = root / "docs"
+            docs.mkdir()
+            (docs / "PRD.md").write_text("# Product requirements", encoding="utf-8")
+            (docs / "README.md").write_text("# Start", encoding="utf-8")
+            self.assertEqual(layout.paths(root)["PROJECT.md"], "docs/PRD.md")
+            self.assertEqual(layout.paths(root)["README.md"], "docs/README.md")
+            bindings = docs / "document-paths.json"
+            bindings.write_text(json.dumps({"STATUS.md": None, "ROADMAP.md": "docs/PRD.md"}), encoding="utf-8")
+            self.assertIsNone(layout.paths(root)["STATUS.md"])
+            self.assertEqual(layout.paths(root)["ROADMAP.md"], "docs/PRD.md")
+            for target in ("../outside.md", "R:/outside.md", ".git/config.md", "docs/new-brief.md"):
+                with self.subTest(target=target):
+                    bindings.write_text(json.dumps({"PROJECT.md": target}), encoding="utf-8")
+                    with self.assertRaises(layout.DocumentLayoutError):
+                        layout.paths(root)
+
     def test_bootstrap_does_not_overwrite_existing_status(self):
         with tempfile.TemporaryDirectory() as td, tempfile.TemporaryDirectory() as hd:
             root = Path(td)
@@ -2010,6 +2030,7 @@ class BootstrapTests(unittest.TestCase):
             out = subprocess.run(cmd, text=True, capture_output=True, check=True, env=env)
             data = json.loads(out.stdout)
             self.assertFalse((root / "PROJECT.md").exists())
+            self.assertFalse((root / "docs").exists())
             self.assertFalse((root / ".vibe").exists())
             self.assertTrue(any("PROJECT.md: insufficient" in item for item in data["skipped"]))
 

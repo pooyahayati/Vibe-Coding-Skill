@@ -1,8 +1,8 @@
 # Closed improvement history through 1.4.0
 
-Roadmap IDs were normalized on 2026-10-16 to the permanent R sequence. See the [canonical register](../../ROADMAP.md#roadmap-register) for legacy aliases. Recorded outcomes, evidence and delivery identities are unchanged; old heading anchors remain available. Finding IDs and runtime/schema identifiers retain their separate meaning.
+Roadmap IDs were normalized on 2026-10-16 to the permanent R sequence. See the [canonical register](../ROADMAP.md#roadmap-register) for legacy aliases. Recorded outcomes, evidence and delivery identities are unchanged; old heading anchors remain available. Finding IDs and runtime/schema identifiers retain their separate meaning.
 
-Historical snapshot preserved from source commit `95296ca44b18d58d533cad29864cb05a0d0aeada` during the 2026-10-07 documentation cleanup. This is closed history, not active work or current installation evidence. Use the [current roadmap](../../ROADMAP.md) and [implementation index](../improvement-implementation-plan.md) for present status and runtime guidance. Relative links and roadmap package IDs have been normalized; recorded specifications, outcomes and delivery hashes are retained.
+Historical snapshot preserved from source commit `95296ca44b18d58d533cad29864cb05a0d0aeada` during the 2026-10-07 documentation cleanup. This is closed history, not active work or current installation evidence. Use the [current roadmap](../ROADMAP.md) and [implementation index](../improvement-implementation-plan.md) for present status and runtime guidance. Relative links and roadmap package IDs have been normalized; recorded specifications, outcomes and delivery hashes are retained.
 
 # Improvement Roadmap
 
@@ -170,7 +170,7 @@ This file is maintained in Git; it is not an automatic live monitor. Update it w
 
 Statuses: **Not started**, **In progress**, **Blocked**, **Complete**. Opening a PR or writing code does not make a package Complete. Completion requires its acceptance conditions, relevant verification and merged implementation; a completion update proposed in that implementation PR takes effect when merged. Track release/deployment/local-installation separately when they are part of the objective.
 
-Current phase, next action and the completed count must agree with the active tracker and change as packages progress; do not replace the tracker with a growing diary or an unsupported percentage. A blocked item must state the cause and next resolving action. Planning this cycle does not close a finding. [Contributor update rule](../../CONTRIBUTING.md#roadmap-progress).
+Current phase, next action and the completed count must agree with the active tracker and change as packages progress; do not replace the tracker with a growing diary or an unsupported percentage. A blocked item must state the cause and next resolving action. Planning this cycle does not close a finding. [Contributor update rule](../CONTRIBUTING.md#roadmap-progress).
 
 Verification stays proportional: extend affected regressions, reuse passing relevant evidence and run existing required CI at its normal gate. Do not repeat unrelated full suites after wording-only edits. Runtime/reference changes require mirror/package consistency; release and local installation remain separate authorized delivery actions.
 

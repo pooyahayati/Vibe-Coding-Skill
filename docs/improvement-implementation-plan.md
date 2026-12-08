@@ -1,8 +1,20 @@
 # Improvement Implementation and Acceptance Index
 
-Package numbers belong to the permanent [repository roadmap register](../ROADMAP.md#roadmap-register); they do not restart with a new release or cycle.
+Package numbers belong to the permanent [repository roadmap register](ROADMAP.md#roadmap-register); they do not restart with a new release or cycle.
 
-[ROADMAP.md](../ROADMAP.md) is the only current progress tracker. This document defines R40-R41 scope and acceptance in priority order and retains delivered R31-R39 specifications below. Runtime behavior belongs to canonical scripts and operating references; implementation evidence belongs in the roadmap. R40/R41 implementation, merge, 1.9.0 publication and local installation are complete; current evidence is in ROADMAP.md.
+[ROADMAP.md](ROADMAP.md) tracks progress. This index defines package scope and acceptance and retains earlier specifications.
+
+<a id="r42"></a>
+
+## R42: Project README defaults and owner preferences
+
+**Scope and acceptance.** A first-time reader can find one useful action and its expected result. The authoring guidance covers an optional header image, the author's display name and website, and the project's license. Detailed guides stay discoverable through working links. A returning agent honors a recorded layout override and can make a narrow correction without repeating owner questions.
+
+<a id="r43"></a>
+
+## R43: Project document roles and path compatibility
+
+Keep one source per role, preserve existing product layouts and resolve new human documents under `docs/`. Bootstrap, routing, snapshots and resume must agree on mixed and owner-selected layouts. Move this repository's human guides and repair the corresponding links and release inputs. Verify the standalone skill after extraction.
 
 ## UI decision audit baseline
 
@@ -10,7 +22,9 @@ Reviewed 2026-11-14, Asia/Tehran: main `31c0d83de94e81db40aeffd3bc1fc43d8e999ca8
 
 The relevant source, portable and installed controls match after line-ending normalization. A read-only call accepted the actual assignment. [Assignment validation](../scripts/specialist_handoff.py) checks `settled_decisions` as strings and evaluates declared obligations/findings; [task contracts](../scripts/behavior_contract.py) do not establish whether an initially omitted owner decision was captured. The specialist already distinguishes recommendations, owner approval and engineering authorization. This is a demonstrated execution/continuity gap, not evidence of missing specialist installation, invalid functional tests or universal UI noncompliance. Private conversation, screenshots and local project records remain outside this repository.
 
-## Current execution boundaries
+<a id="current-execution-boundaries"></a>
+
+## R40-R41 execution boundaries (delivered)
 
 1. **Sequence and authority:** Commit and merge verified R40, then implement R41 locally and stop at its scoped acceptance. Use one lead and relevant checks without another permission ceremony for routine steps. The current request authorizes R41 commit/merge, publication and local installation after the applicable delivery gates.
 2. **Keep domain ownership:** The sole UI/UX specialist owns discovery, visual methods and applicable sample review. The Head preserves owner decisions, scope and completion obligations; do not copy palette, font or layout rules into the parent skill. Head acceptance cannot manufacture owner consent.
@@ -219,7 +233,7 @@ The R35 observation is retained audit evidence, not a committed regression or a 
 
 ## Retained specifications: R33-R34
 
-The following specifications describe delivered 1.7.1 work. Their priorities, baselines and dependencies are historical, not instructions to restart them. Current scope and execution boundaries are above; current status and delivery evidence are in the [roadmap](../ROADMAP.md).
+The following specifications describe delivered 1.7.1 work. Their priorities, baselines and dependencies are historical, not instructions to restart them. Current scope and execution boundaries are above; current status and delivery evidence are in the [roadmap](ROADMAP.md).
 
 <a id="review-baseline-and-confirmed-gaps"></a>
 
@@ -288,7 +302,7 @@ R33-R34 retained the existing preparation/state mechanisms and proportionate che
 
 ## Retained specifications: R31-R32
 
-The following specifications describe the delivered 1.7.0 work. Their priorities and dependencies are historical, not instructions to restart them. See the [roadmap](../ROADMAP.md) for current status and retained delivery evidence.
+The following specifications describe the delivered 1.7.0 work. Their priorities and dependencies are historical, not instructions to restart them. See the [roadmap](ROADMAP.md) for current status and retained delivery evidence.
 
 Original review baseline: main `8a7d51d978f651244842e6a743677718b6f1b14b`, runtime `1.6.1`, reviewed 2026-10-16. The following limitations motivated R31-R32 and are retained as historical evidence.
 
@@ -363,4 +377,4 @@ Existing mechanisms to retain: assignment-bound preparation reuse, accepted inst
 - [R18-R22 specifications through 1.5.0](archive/improvement-plan-through-1.5.0.md) and [delivery evidence](archive/improvement-roadmap-through-1.5.0.md).
 - [Earlier implementation history](archive/improvement-plan-through-1.4.0.md) and [roadmap history](archive/improvement-roadmap-through-1.4.0.md).
 
-Archived status, next actions and authorizations are historical. Use the [current roadmap](../ROADMAP.md) for active work.
+Archived status, next actions and authorizations are historical. Use the [current roadmap](ROADMAP.md) for active work.

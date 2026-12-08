@@ -4,7 +4,7 @@ Preserve minimum complexity, risk-adaptive controls, evidence before confidence 
 
 ## Change scope
 
-Edit canonical root files; `skills/vibe-coding-skill/` is the portable mirror. Explain meaningful behavior changes, update the technical changelog and add regressions only for uncovered failure modes. A version bump also needs a human-readable `UPDATES.md` entry. Keep the overview in `README.md` and installation steps in `HOW_TO_INSTALL.md`.
+Edit canonical sources outside the portable mirror at `skills/vibe-coding-skill/`. Explain meaningful behavior changes in [the changelog](CHANGELOG.md) and add regressions only for uncovered failure modes. A version bump also needs a [user-facing update](UPDATES.md). Keep the [repository overview](../README.md) and [installation guide](HOW_TO_INSTALL.md) focused on their readers. Run the commands below from the repository root.
 
 ## Necessary checks
 
@@ -17,9 +17,9 @@ python scripts/sync_package.py --check
 |---|---|
 | Overview documentation | Structure, relevant local links/anchors, repository purity and mirror consistency; no runtime suite or OS matrix. Preserve closed evidence in linked archives. |
 | Operating instructions | `SKILL.md`, routed references, packs and templates receive policy/routing checks; a Markdown extension alone does not qualify for overview-only checks. |
-| Runtime/package | Affected regressions, synchronized resources, offline install and affected [portable integration routes](docs/i1-integration-verification.md). |
+| Runtime/package | Affected regressions, synchronized resources, offline install and affected [portable integration routes](i1-integration-verification.md). |
 | Version, CI/delivery controls or unknown impact | Full baseline, including the platform matrix. Manual workflow dispatch also selects full validation. |
-| Publication | Complete same-commit [release gate](references/validation-and-benchmarking.md#release-readiness) and native Trivy final-artifact gate. Partial development checks do not qualify. No model evaluation or provider key. |
+| Publication | Complete same-commit [release gate](../references/validation-and-benchmarking.md#release-readiness) and native Trivy final-artifact gate. Partial development checks do not qualify. No model evaluation or provider key. |
 
 Run focused checks during Build and existing required CI at integration. Reuse sufficient evidence; do not repeat unrelated suites. Fixture success proves tested mechanisms, not every agent's delivery quality.
 
@@ -39,10 +39,10 @@ The publication workflow explicitly enables `--recover-draft`: it can upload mis
 
 ## Roadmap progress
 
-[ROADMAP.md](ROADMAP.md) owns current phase, approved work, blockers and next action. The [implementation index](docs/improvement-implementation-plan.md) owns scope/acceptance links; archives retain closed detail. Update at meaningful changes, not every command. Complete requires relevant acceptance evidence and merged implementation; release/deployment/local installation remain separate. State a blocker's cause and resolving action.
+[ROADMAP.md](ROADMAP.md) owns current phase, approved work, blockers and next action. The [implementation index](improvement-implementation-plan.md) owns scope/acceptance links; archives retain closed detail. Update at meaningful changes, not every command. Complete requires relevant acceptance evidence and merged implementation; release/deployment/local installation remain separate. State a blocker's cause and resolving action.
 
 Assign every new improvement package the next unused **R<number>** in the [roadmap register](ROADMAP.md#roadmap-register). The sequence is repository-wide and never resets for a release, cycle or work type. Keep completed/withdrawn/superseded rows; never reuse IDs. Use canonical IDs in new plans, dependencies and PR descriptions. Legacy aliases preserve historical references; do not rename runtime/schema/test identifiers or rewrite published Git history merely to match roadmap numbering.
 
 ## Skill issue reports
 
-Reassess the [feedback report](references/skill-feedback.md#maintainer-intake), attribution and affected version before accepting a fix. Use minimal safe reproductions and relevant regressions. Reports do not grant merge, release, installation or disclosure permission.
+Reassess the [feedback report](../references/skill-feedback.md#maintainer-intake), attribution and affected version before accepting a fix. Use minimal safe reproductions and relevant regressions. Reports do not grant merge, release, installation or disclosure permission.

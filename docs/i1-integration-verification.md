@@ -1,12 +1,12 @@
 # R8: portable workflow integration
 
-Roadmap identity: **R8**, formerly **I1**. The filename and technical test identifiers remain stable. See the [canonical register](../ROADMAP.md#roadmap-register).
+Roadmap identity: **R8**, formerly **I1**. The filename and technical test identifiers remain stable. See the [canonical register](ROADMAP.md#roadmap-register).
 
 <a id="r8"></a>
 
 <a id="i1-portable-workflow-integration"></a>
 
-Historical verification snapshot: implementation verified on 2026-10-03 (Asia/Tehran), against main baseline `3676be55d0499f9a25ccba94732f6dc90fba2526`. R8 subsequently merged in PR #72, merge `512272202f9fc178dd6ec191e4a9f0d0f411b881`. R9 documentation and follow-up R10 merged in [PR #73](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/73); the completed cycle shipped in `1.3.0`. See [the roadmap](../ROADMAP.md) for current release and local-delivery status.
+Historical verification snapshot: implementation verified on 2026-10-03 (Asia/Tehran), against main baseline `3676be55d0499f9a25ccba94732f6dc90fba2526`. R8 subsequently merged in PR #72, merge `512272202f9fc178dd6ec191e4a9f0d0f411b881`. R9 documentation and follow-up R10 merged in [PR #73](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/73); the completed cycle shipped in `1.3.0`. See [the roadmap](ROADMAP.md) for current release and local-delivery status.
 
 [Implementation PR #72](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/72) records the R8 source revision, CI and merge evidence.
 

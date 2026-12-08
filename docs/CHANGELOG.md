@@ -6,6 +6,12 @@ Technical release history. Entries describe their release; current operating and
 
 No pending changes.
 
+## 1.9.1 — Project documentation and path compatibility
+
+- R43: Adopt role-based documentation, reuse existing documents across bootstrap and resume, and default new human guides to `docs/`. Relocate the maintainer guides and update packaging and reader links.
+
+- R42: Guide product READMEs from first visit to first successful use. Keep detailed guides behind relevant links, clarify header image, attribution and license choices together, and retain project-specific layout overrides across edits.
+
 ## 1.9.0 — Design decisions and accepted UI delivery
 
 - R40: retain typed owner design choices, scoped authority and pending sample decisions through planning, assignment/return and successor-task handoff/resume. Preserve changed decision history, reject unsupported promotion and reuse of authority for changed choices, and keep legacy/mechanical work lightweight.

@@ -80,10 +80,10 @@ def build(output_dir: Path, *, before_publication: bool = False) -> dict:
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     checksums = output_dir / f"Vibe-Coding-Skill-{version}-SHA256SUMS.txt"
     checksums.write_text(f"{digest}  {archive.name}\n", encoding="utf-8", newline="\n")
-    catalog = (ROOT / "UPDATES.md").read_text(encoding="utf-8")
+    catalog = (ROOT / "docs" / "UPDATES.md").read_text(encoding="utf-8")
     section = re.search(r"(?ms)^## " + re.escape(version) + r"\b.*?(?=^## |\Z)", catalog)
     if not section:
-        raise ValueError("UPDATES.md requires an entry for the release version")
+        raise ValueError("docs/UPDATES.md requires an entry for the release version")
     notes = section.group(0).strip() + "\n\n" + (
         "Download the portable ZIP and extract its `vibe-coding-skill` directory into "
         "your agent's user-level skills directory. Keep it outside product repositories. "

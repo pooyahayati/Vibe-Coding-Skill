@@ -19,6 +19,7 @@ REQUIRED_REFS = [
     "references/project-intelligence.md",
     "references/security-and-dependencies.md",
     "references/project-state-and-traceability.md",
+    "references/project-documentation.md",
     "references/execution-and-verification.md",
     "references/bootstrap-and-evals.md",
     "references/risk-classifier-and-integrations.md",
@@ -40,6 +41,7 @@ REQUIRED_SCRIPTS = [
     "graphify_compat.py",
     "trivy_compat.py",
     "bootstrap_project.py",
+    "project_documents.py",
     "dependency_guard.py",
     "risk_classifier.py",
     "integration_guard.py",
@@ -155,21 +157,21 @@ def main() -> int:
     if f"version-{version}-" not in readme_text and f"Current version: `{version}`" not in readme_text:
         fail("README.md version marker does not match VERSION")
 
-    updates = ROOT / "UPDATES.md"
+    updates = ROOT / "docs" / "UPDATES.md"
     if not updates.exists():
-        fail("UPDATES.md is missing")
+        fail("docs/UPDATES.md is missing")
     updates_text = updates.read_text(encoding="utf-8")
     if not re.search(rf"(?m)^## {re.escape(version)}(?:\s|$)", updates_text):
-        fail(f"UPDATES.md does not contain a human-readable entry for {version}")
+        fail(f"docs/UPDATES.md does not contain a human-readable entry for {version}")
 
-    install_guide = ROOT / "HOW_TO_INSTALL.md"
+    install_guide = ROOT / "docs" / "HOW_TO_INSTALL.md"
     if not install_guide.exists():
-        fail("HOW_TO_INSTALL.md is missing")
+        fail("docs/HOW_TO_INSTALL.md is missing")
     install_text = install_guide.read_text(encoding="utf-8")
     if f"Current Skill version: `{version}`" not in install_text:
-        fail("HOW_TO_INSTALL.md version marker does not match VERSION")
+        fail("docs/HOW_TO_INSTALL.md version marker does not match VERSION")
 
-    for required_link in ("HOW_TO_INSTALL.md", "UPDATES.md", "CHANGELOG.md"):
+    for required_link in ("docs/HOW_TO_INSTALL.md", "docs/UPDATES.md", "docs/CHANGELOG.md"):
         if f"]({required_link})" not in readme_text:
             fail(f"README.md must link to {required_link}")
 

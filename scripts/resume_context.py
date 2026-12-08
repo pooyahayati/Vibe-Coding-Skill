@@ -16,17 +16,7 @@ import github_traceability
 import local_workspace
 import behavior_contract
 import project_state as retained_state
-
-DOC_ORDER = [
-    "STATUS.md",
-    "PROJECT.md",
-    "ROADMAP.md",
-    "ARCHITECTURE.md",
-    "DESIGN.md",
-    "PROJECT_GRAPH.md",
-    "AGENTS.md",
-    "README.md",
-]
+import project_documents
 
 MANIFESTS = [
     "pyproject.toml",
@@ -86,16 +76,19 @@ def build_context(root: Path, max_bytes_per_doc: int = 16000) -> dict[str, Any]:
 
     warnings: list[str] = []
     docs: list[dict[str, Any]] = []
-    for name in DOC_ORDER:
-        path = root / name
-        if path.exists() and path.is_file():
+    paths = project_documents.paths(root, warnings)
+    seen = set()
+    for role, rel in paths.items():
+        if rel and rel not in seen and (root / rel).is_file():
+            path = root / rel
             doc = read_bounded(path, max_bytes_per_doc)
-            doc["name"] = name
+            doc["name"] = rel
             docs.append(doc)
+            seen.add(rel)
 
     if not docs:
         warnings.append("no durable project documents were found; inspect source/manifests before continuing")
-    elif not any(d["name"] in {"STATUS.md", "PROJECT.md", "README.md"} for d in docs):
+    elif not any(paths[role] in seen for role in ("STATUS.md", "PROJECT.md", "README.md")):
         warnings.append("core resume documents are missing")
 
     rc, head = git(root, "rev-parse", "HEAD")
@@ -151,7 +144,7 @@ def build_context(root: Path, max_bytes_per_doc: int = 16000) -> dict[str, Any]:
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "readiness": "WARN" if warnings else "PASS",
         "warnings": warnings,
-        "resume_order": DOC_ORDER + ["Git/GitHub", "source", "tests"],
+        "resume_order": [doc["name"] for doc in docs] + ["Git/GitHub", "source", "tests"],
         "git": {
             "head": head,
             "branch": branch or None,
@@ -249,7 +242,7 @@ def main() -> int:
         context = build_context(root, ns.max_bytes_per_doc)
         if ns.write_local:
             context["written"] = write_local(root, context)
-    except RuntimeError as exc:
+    except (RuntimeError, project_documents.DocumentLayoutError) as exc:
         if ns.json:
             print(json.dumps({"readiness": "BLOCK", "error": str(exc)}, indent=2))
         else:

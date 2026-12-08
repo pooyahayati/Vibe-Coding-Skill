@@ -13,7 +13,7 @@ The Skill does not guarantee secure generated code. The Head retains security de
 - Assess scan coverage/findings and retain behavioral security evidence; clean output does not prove application authorization, business logic or data safety. Graphify supports impact analysis, not security approval; registries/OSV supply dependency evidence.
 - Keep raw scan reports private outside product source and redact shared summaries. Installation warnings do not waive publication controls.
 
-Commands, finding handling and evidence requirements are canonical in the [native release gate](references/security-and-dependencies.md#native-release-gate). Tooling does not grant host permissions or authorization.
+Commands, finding handling and evidence requirements are canonical in the [native release gate](../references/security-and-dependencies.md#native-release-gate). Tooling does not grant host permissions or authorization.
 
 ## Supported line
 

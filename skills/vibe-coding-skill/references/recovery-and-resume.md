@@ -14,7 +14,7 @@ Build a bounded recovery packet:
 
 The packet reads durable project documents in this order:
 
-STATUS -> PROJECT -> ROADMAP -> ARCHITECTURE -> PROJECT_GRAPH -> AGENTS -> README -> Git/GitHub -> source/tests
+STATUS -> PROJECT -> ROADMAP -> ARCHITECTURE -> DESIGN -> PROJECT_GRAPH -> AGENTS -> README -> Git/GitHub -> source/tests. The packet reports the actual [resolved paths](project-documentation.md#paths-used-by-the-project-tools) and reads shared documents once.
 
 It also records Git HEAD/branch/dirty state, recent commits, manifests, local graph freshness, and valid local project state.
 

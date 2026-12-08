@@ -4,7 +4,7 @@
 
 A risk-adaptive engineering Head for AI-assisted development of small, medium and large software projects, including WordPress plugins. Works with OpenAI Codex, Claude Code and compatible skill-based agents.
 
-Current version: `1.9.0` — [stable release and portable ZIP](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/tag/v1.9.0).
+Current version: `1.9.1` — [stable release and portable ZIP](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/tag/v1.9.1).
 
 ## One engineering Head, focused specialists
 
@@ -92,7 +92,7 @@ Choose the simplest reproducible startup path. When useful or requested, suitabl
 
 ## Requirements, updates and feedback
 
-Python 3.10+ and Git are required for the Skill's helper scripts; network access is needed to check current upstream versions and dependency information. Tool requirements depend on the task, as described above. [Installation and prerequisites](HOW_TO_INSTALL.md).
+Python 3.10+ and Git are required for the Skill's helper scripts; network access is needed to check current upstream versions and dependency information. Tool requirements depend on the task, as described above. [Installation and prerequisites](docs/HOW_TO_INSTALL.md).
 
 Check the Head and selected specialists against the latest stable release, using the default branch only when no stable release exists. Preserve local edits and keep instructions stable during an assignment. Install/update only within existing authorization. Daily specialist checks run during active preflights; idle checks require a host scheduler. [Update and freshness policy](references/specialist-composition.md).
 
@@ -100,12 +100,13 @@ For a suspected defect in Vibe itself, prepare a minimal English local report wi
 
 ## Documentation
 
-- [Install and verify](HOW_TO_INSTALL.md) · [Version updates](UPDATES.md) · [Technical changelog](CHANGELOG.md)
-- [Current status and roadmap](ROADMAP.md) · [Implementation and acceptance index](docs/improvement-implementation-plan.md)
+- [Project document roles and locations](references/project-documentation.md) · [First-use README guidance](references/project-state-and-traceability.md#project-readme)
+- [Install and verify](docs/HOW_TO_INSTALL.md) · [Version updates](docs/UPDATES.md) · [Technical changelog](docs/CHANGELOG.md)
+- [Current status and roadmap](docs/ROADMAP.md) · [Implementation and acceptance index](docs/improvement-implementation-plan.md)
 - [Skill instructions](SKILL.md) · [Lifecycle and architecture](references/operating-model.md) · [Context and planning](references/context-routing-and-execution.md)
 - [Specialist composition](references/specialist-composition.md) · [Authority](references/specialist-authority.md) · [Shared formats and migration](references/shared-improvement-contracts.md)
-- [Verification](references/execution-and-verification.md) · [WordPress delivery](references/wordpress-delivery.md) · [Security reporting](SECURITY.md)
-- [Contributor checks](CONTRIBUTING.md) · [Maintainer validation and evidence limits](references/validation-and-benchmarking.md)
+- [Verification](references/execution-and-verification.md) · [WordPress delivery](references/wordpress-delivery.md) · [Security reporting](docs/SECURITY.md)
+- [Contributor checks](docs/CONTRIBUTING.md) · [Maintainer validation and evidence limits](references/validation-and-benchmarking.md)
 
 ## License
 

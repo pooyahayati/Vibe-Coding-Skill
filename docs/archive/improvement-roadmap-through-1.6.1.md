@@ -1,8 +1,8 @@
 # Roadmap Archive through 1.6.1
 
-Roadmap IDs were normalized on 2026-10-16 to the permanent R sequence. See the [canonical register](../../ROADMAP.md#roadmap-register) for legacy aliases. Recorded outcomes, evidence and delivery identities are unchanged; old heading anchors remain available. Finding IDs and runtime/schema identifiers retain their separate meaning.
+Roadmap IDs were normalized on 2026-10-16 to the permanent R sequence. See the [canonical register](../ROADMAP.md#roadmap-register) for legacy aliases. Recorded outcomes, evidence and delivery identities are unchanged; old heading anchors remain available. Finding IDs and runtime/schema identifiers retain their separate meaning.
 
-Archived on 2026-10-16 after R28-R30 shipped in 1.6.1. Status, authorization, next-action and local-rollout statements below are historical snapshots. The local activation deferral was subsequently resolved by the owner and 1.6.1 is now active. Use the [current roadmap](../../ROADMAP.md) and [implementation plan](../improvement-implementation-plan.md) for R31-R32 and current delivery state.
+Archived on 2026-10-16 after R28-R30 shipped in 1.6.1. Status, authorization, next-action and local-rollout statements below are historical snapshots. The local activation deferral was subsequently resolved by the owner and 1.6.1 is now active. Use the [current roadmap](../ROADMAP.md) and [implementation plan](../improvement-implementation-plan.md) for R31-R32 and current delivery state.
 
 Canonical current status. Reviewed: 2026-10-16, Asia/Tehran. The three confirmed reliability gaps from the 1.6.0 audit are fixed and released in 1.6.1, preserving proportionate verification.
 
@@ -63,4 +63,4 @@ Historical dates and next actions are snapshots. The partial-release concern pre
 
 ## How progress stays current
 
-Maintain current status, blockers, branch/PR, merge evidence and next action only here. Keep scope and acceptance in the implementation plan; archive closed detail. Update on meaningful transitions using **Not started**, **In progress**, **Blocked**, **Complete**. This is maintained documentation, not an automatic monitor. See [contributor rules](../../CONTRIBUTING.md#roadmap-progress).
+Maintain current status, blockers, branch/PR, merge evidence and next action only here. Keep scope and acceptance in the implementation plan; archive closed detail. Update on meaningful transitions using **Not started**, **In progress**, **Blocked**, **Complete**. This is maintained documentation, not an automatic monitor. See [contributor rules](../CONTRIBUTING.md#roadmap-progress).

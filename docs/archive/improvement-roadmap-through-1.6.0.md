@@ -1,8 +1,8 @@
 # Roadmap Archive through 1.6.0
 
-Roadmap IDs were normalized on 2026-10-16 to the permanent R sequence. See the [canonical register](../../ROADMAP.md#roadmap-register) for legacy aliases. Recorded outcomes, evidence and delivery identities are unchanged; old heading anchors remain available. Finding IDs and runtime/schema identifiers retain their separate meaning.
+Roadmap IDs were normalized on 2026-10-16 to the permanent R sequence. See the [canonical register](../ROADMAP.md#roadmap-register) for legacy aliases. Recorded outcomes, evidence and delivery identities are unchanged; old heading anchors remain available. Finding IDs and runtime/schema identifiers retain their separate meaning.
 
-Archived on 2026-10-16 after R23-R27 shipped in 1.6.0. The status, approval, next-action and concern statements below are historical snapshots. The partial-release concern is superseded by current F3/R30. Use the [current roadmap](../../ROADMAP.md) and [implementation plan](../improvement-implementation-plan.md) for active work.
+Archived on 2026-10-16 after R23-R27 shipped in 1.6.0. The status, approval, next-action and concern statements below are historical snapshots. The partial-release concern is superseded by current F3/R30. Use the [current roadmap](../ROADMAP.md) and [implementation plan](../improvement-implementation-plan.md) for active work.
 
 Canonical current status. Reviewed: 2026-10-16, Asia/Tehran. This cycle addresses unnecessary verification and coordination overhead while preserving evidence for real risks.
 
@@ -65,4 +65,4 @@ Historical dates, counts and installation statements are snapshots, not current 
 
 ## How progress stays current
 
-Maintain status, blockers, branch/PR, merge evidence and the next action only here. Keep implementation scope and acceptance in the linked plan; archive closed detail instead of adding an execution diary. Update on meaningful transitions, not every command. Use **Not started**, **In progress**, **Blocked**, **Complete**. This file is maintained documentation, not an automatic monitor. See [contributor rules](../../CONTRIBUTING.md#roadmap-progress).
+Maintain status, blockers, branch/PR, merge evidence and the next action only here. Keep implementation scope and acceptance in the linked plan; archive closed detail instead of adding an execution diary. Update on meaningful transitions, not every command. Use **Not started**, **In progress**, **Blocked**, **Complete**. This file is maintained documentation, not an automatic monitor. See [contributor rules](../CONTRIBUTING.md#roadmap-progress).

@@ -1,8 +1,8 @@
 # Implementation Archive through 1.6.1
 
-Roadmap IDs were normalized on 2026-10-16 to the permanent R sequence. See the [canonical register](../../ROADMAP.md#roadmap-register) for legacy aliases. Recorded outcomes, evidence and delivery identities are unchanged; old heading anchors remain available. Finding IDs and runtime/schema identifiers retain their separate meaning.
+Roadmap IDs were normalized on 2026-10-16 to the permanent R sequence. See the [canonical register](../ROADMAP.md#roadmap-register) for legacy aliases. Recorded outcomes, evidence and delivery identities are unchanged; old heading anchors remain available. Finding IDs and runtime/schema identifiers retain their separate meaning.
 
-Archived on 2026-10-16 after R28-R30 shipped in 1.6.1. Status, authorization, next-action and local-rollout statements below are historical snapshots. The local activation deferral was subsequently resolved by the owner and 1.6.1 is now active. Use the [current roadmap](../../ROADMAP.md) and [implementation plan](../improvement-implementation-plan.md) for R31-R32 and current delivery state.
+Archived on 2026-10-16 after R28-R30 shipped in 1.6.1. Status, authorization, next-action and local-rollout statements below are historical snapshots. The local activation deferral was subsequently resolved by the owner and 1.6.1 is now active. Use the [current roadmap](../ROADMAP.md) and [implementation plan](../improvement-implementation-plan.md) for R31-R32 and current delivery state.
 
 Progress and the next action are maintained only in [ROADMAP.md](improvement-roadmap-through-1.6.1.md). This document defines R28-R30 scope and acceptance in priority order. Current implementation and delivery evidence belong in the roadmap.
 
