@@ -59,6 +59,74 @@ def path_covered(path: str, scopes: list[str]) -> bool:
                for scope in map(normalize_scope, scopes) if scope)
 
 
+def overlaps(paths: list[str], scope: list[str]) -> bool:
+    return any(path_covered(p, scope) for p in paths) or any(path_covered(p, paths) for p in scope)
+
+
+def owner_decisions(rows: Any) -> dict[str, dict]:
+    """Validate recorded product decisions. A source reference cannot authenticate its author."""
+    if not isinstance(rows, list):
+        raise ValueError("owner_decisions must be an array")
+    result = {}
+    for row in rows:
+        if (not isinstance(row, dict) or not text(row.get("id")) or row["id"] in result
+                or not text(row.get("question")) or not strings(row.get("scope"), True)
+                or any(not path_covered(p, ["."]) for p in row["scope"])
+                or row.get("status") not in ("pending", "proposed", "confirmed", "delegated")):
+            raise ValueError("invalid or duplicate owner decision")
+        status = row["status"]
+        keys = {"id", "question", "scope", "status"}
+        if status != "pending":
+            keys.add("choice")
+            if not text(row.get("choice")):
+                raise ValueError("owner decision needs a concrete choice")
+        if status in ("confirmed", "delegated"):
+            keys.add("authority")
+            grant = row.get("authority")
+            allowed = ("delegation",) if status == "delegated" else ("user", "project")
+            if (not isinstance(grant, dict) or set(grant) != {"kind", "reference", "statement"}
+                    or grant["kind"] not in allowed or not all(text(v) for v in grant.values())):
+                raise ValueError("settled owner decision needs a scoped source and statement")
+        if set(row) != keys:
+            raise ValueError("unexpected owner decision fields or authority on an unresolved choice")
+        result[row["id"]] = row
+    return result
+
+
+def scoped_owners(contract: dict, scope: list[str], *, pending=False) -> dict[str, dict]:
+    return {key: row for key, row in owner_decisions(contract.get("owner_decisions", [])).items()
+            if overlaps(row["scope"], scope) and (not pending or row["status"] in ("pending", "proposed"))}
+
+
+def inherit_owners(previous: dict, current: dict, *, recorded=False) -> list[dict]:
+    """Carry relevant choices into a validated contract, archiving displaced rows in the existing snapshot."""
+    retained = previous.get("task_contract") or {}
+    history = list(previous.get("owner_decision_history", []))
+    old = owner_decisions(retained.get("owner_decisions", []))
+    latest = {row["id"]: row for row in history}
+    latest.update(old)
+    supplied = owner_decisions(current.get("owner_decisions", []))
+    for key, row in latest.items():
+        if overlaps(row["scope"], current["scope"]):
+            supplied.setdefault(key, row)
+        new = supplied.get(key)
+        if new and (new["question"] != row["question"] or set(new["scope"]) != set(row["scope"])):
+            raise ValueError("preserve the owner decision question and scope: " + key)
+    if supplied and current["schema_version"] != 2:
+        raise ValueError("use task-contract version 2 to retain applicable owner decisions")
+    for row in [*history, *old.values()]:
+        new = supplied.get(row["id"])
+        if (new and "authority" in row and "authority" in new
+                and row["authority"]["reference"].strip() == new["authority"]["reference"].strip()
+                and (row != new or latest[row["id"]] != new)):
+            raise ValueError("changed owner decision needs fresh authority: " + row["id"])
+    if recorded and any(latest.get(k) != row for k, row in supplied.items()):
+        raise ValueError("capture the current owner decisions before assignment or delivery")
+    if supplied:
+        current["owner_decisions"] = list(supplied.values())
+    return history + [row for key, row in old.items() if supplied.get(key) != row]
+
+
 def design_decisions(value: Any) -> dict[str, dict]:
     """Validate recorded authority, not conversation authenticity or visual quality."""
     if not isinstance(value, list):
@@ -138,7 +206,7 @@ def inherit_design_decisions(baseline: dict | None, current: dict, history=()) -
 
 def related_design_ids(contract: dict, scope: list[str]) -> set[str]:
     return {key for key, row in design_decisions(contract.get("design_decisions", [])).items()
-            if any(path_covered(p, scope) or any(path_covered(s, [p]) for s in scope) for p in row["scope"])}
+            if overlaps(row["scope"], scope)}
 
 
 def validate_design_delivery(contract: dict) -> None:
@@ -179,7 +247,7 @@ def design_completion(contract: dict, root=None) -> dict:
     effective = validate(contract)
     if root is not None:
         import project_state
-        effective = project_state.inherit_contract(Path(root), effective)
+        effective = project_state.inherit_contract(Path(root), effective, recorded=True)
     relevant = related_design_ids(effective, effective["scope"])
     result = {"state": "not-applicable", "decision_ids": sorted(relevant), "pending_ids": [],
               "owner_approved": False, "rollout_design_ready": False, "failures": []}
@@ -218,13 +286,20 @@ def validate(value: Any) -> dict[str, Any]:
         raise ValueError("integrity/security bindings require task-contract schema 2; explicitly reconcile legacy state")
     if value["schema_version"] == 2 and set(value) - {
             "format", "schema_version", "task_id", "objective", "scope", "risk_tier", "risk_facts",
-            "specialist_assignment_ids", "verification_baseline", "acceptance_criteria", "evidence_requirements", "design_decisions", "design_delivery"}:
+            "specialist_assignment_ids", "verification_baseline", "acceptance_criteria", "evidence_requirements",
+            "design_decisions", "design_delivery", "owner_decisions"}:
         raise ValueError("unsupported task-contract schema 2 fields")
     if not all(text(value.get(k)) for k in ("task_id", "objective")) or not strings(value.get("scope"), True):
         raise ValueError("task contract requires task_id, objective and scope")
     if not _gate.valid_risk_tier(value.get("risk_tier")):
         raise ValueError("task contract requires risk_tier 0-3")
     design_decisions(value.get("design_decisions", []))
+    if "owner_decisions" in value:
+        if value["schema_version"] != 2:
+            raise ValueError("owner decisions require task-contract version 2")
+        for row in owner_decisions(value["owner_decisions"]).values():
+            if not overlaps(row["scope"], value["scope"]):
+                raise ValueError("owner decision outside task scope: " + row["id"])
     if "risk_facts" in value:
         if not isinstance(value["risk_facts"], dict):
             raise ValueError("task contract risk_facts must be an object")
@@ -336,6 +411,13 @@ def compare(baseline: dict[str, Any], current: dict[str, Any]) -> list[str]:
         failures.append("retained risk floor lowered")
     failures.extend(material_risk_losses(baseline, current))
     failures.extend(design_changes(baseline, current))
+    before = owner_decisions(baseline.get("owner_decisions", []))
+    after = owner_decisions(current.get("owner_decisions", []))
+    for key, row in before.items():
+        if key not in after:
+            failures.append("retained owner decision removed: " + key)
+        elif "authority" in row and row != after[key]:
+            failures.append("changed settled owner decision needs explicit reconciliation: " + key)
     if "design_delivery" in baseline and current.get("design_delivery") != baseline["design_delivery"]:
         failures.append("retained design delivery target or outcome binding changed; reconcile explicitly")
     if "verification_baseline" in baseline and current.get("verification_baseline") != baseline["verification_baseline"]:
@@ -397,6 +479,9 @@ def plan_failures(plan: dict[str, Any], baseline: dict[str, Any] | None = None) 
     try:
         contract = validate(plan["task_contract"])
         failures = compare(baseline, contract) if baseline is not None else []
+        if contract.get("owner_decisions") and (not baseline or
+                owner_decisions(baseline.get("owner_decisions", [])) != owner_decisions(contract["owner_decisions"])):
+            failures.append("validate owner decisions against the independently retained contract")
         if baseline is not None and (
                 contract["risk_tier"] > baseline["risk_tier"]
                 or contract.get("risk_facts") != baseline.get("risk_facts")
@@ -479,6 +564,7 @@ def completion(contract: dict[str, Any], report: dict[str, Any] | None, stale: b
                 "completion_scope": result.get("completion_scope", "retained-task-contract"), "outcomes": outcomes, "failures": result["failures"],
                 "receipt_verified": result.get("receipt_verified", False),
                 "receipt_resolution": result.get("receipt_resolution", []),
+                **({"pending_owner_decisions": result["pending_owner_decisions"]} if result.get("pending_owner_decisions") else {}),
                 "execution_verified": result.get("receipt_verified", False) and collected_only,
                 **({"design_acceptance": result["design_acceptance"]} if "design_acceptance" in result else {}),
                 "reason": ("required receipts resolved against retained obligations and scoped delivery inputs"
@@ -516,6 +602,10 @@ def handoff_lines(state: dict[str, Any]) -> list[str]:
     contract = state.get("task_contract")
     lines = []
     if contract:
+        if contract.get("owner_decisions"):
+            lines += ["", "## Owner decisions", "",
+                      "Check the cited source. Pending and proposed choices hold only dependent work."]
+            lines.extend("- " + json.dumps(row, ensure_ascii=False) for row in contract["owner_decisions"])
         if contract.get("design_decisions"):
             lines += ["", "## Owner design decisions", "",
                       "Recorded authority is not independently authenticated. Pending choices remain pending across tasks."]

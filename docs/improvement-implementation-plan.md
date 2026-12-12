@@ -4,6 +4,22 @@ Package numbers belong to the permanent [repository roadmap register](ROADMAP.md
 
 [ROADMAP.md](ROADMAP.md) tracks progress. This index defines package scope and acceptance and retains earlier specifications.
 
+<a id="r49"></a>
+
+## R49 — Decision ownership
+
+Resolve facts from evidence. Ask about consequential product choices only when the answer is missing or conflicting. Preserve scoped delegation, pending questions and sourced answers through planning, specialist work, handoff and resume.
+
+Accept when an unconfirmed proposal holds its workstream and dependents, a successful check cannot approve it, and an independent edit can proceed. A reopened choice needs a fresh source. Existing design decisions and routine technical defaults need no duplicate record.
+
+<a id="r50"></a>
+
+## R50 — Lean instructions
+
+Keep mandatory triggers in the entry point, link detailed procedures at first use and keep package history in the roadmap. Reconcile behavioral Markdown routing and consolidate repeated verification and tool guidance.
+
+Compare the entry point with 1.9.2. Check reference links, specialist routing, portable parity and the lightweight path. Preserve owner decisions, risk floors, evidence and publication controls.
+
 <a id="r44"></a>
 
 ## R44 — Retained risk, assignments and scope

@@ -1267,9 +1267,9 @@ def plan(
             "load": load_paths,
             "skip_packs": skipped,
             "guidance": (
-                "Load only task-relevant sections from persistent project "
-                "documents; capability packs supplement rather than replace "
-                "project intelligence and Vibe Core controls."
+                "Load relevant sections only. Preserve project constraints and Head controls. "
+                "Risk classification cannot settle product choices. Before defining outcomes, "
+                "check the source of material decisions, ask once if unclear and hold only dependent work."
             ),
             "metrics": {
                 "candidate_packs": len(config["packs"]),

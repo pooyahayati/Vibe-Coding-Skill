@@ -62,6 +62,44 @@ class ReceiptCompletionTests(unittest.TestCase):
     def evaluate(self, report=None, contract=None, **options):
         return gate.evaluate(report or self.report, task_contract=contract or self.c, root=self.root, **options)
 
+    def test_owner_source_survives_resume_and_unrelated_legacy_task(self):
+        import resume_context
+        question = {"id": "expiry", "scope": ["src"], "question": "When do orders expire?", "status": "pending"}
+        c = dict(self.c, schema_version=2, owner_decisions=[question])
+        def verify(contract):
+            receipt = capture.capture(self.root, contract, "check", [sys.executable, "check.py"])
+            report = copy.deepcopy(self.report)
+            report["task_id"] = contract["task_id"]
+            report["contract_sha256"] = behavior.digest(contract)
+            report["evidence"][0].update(id=receipt["receipt"]["id"], receipt_ref=receipt["receipt_ref"],
+                                         receipt_sha256=receipt["receipt_sha256"])
+            report["acceptance_criteria"][0]["evidence_ids"] = [receipt["receipt"]["id"]]
+            return self.evaluate(report, contract)
+        project_state.capture(self.root, task_contract=c)
+        self.assertEqual(verify(c)["pending_owner_decisions"], ["expiry"])
+        self.assertEqual(self.evaluate()["gate"], "BLOCK")
+        self.assertIn(question["question"], project_state.handoff(self.root, False)["markdown"])
+        other = dict(self.c, task_id="other", scope=["docs"])
+        self.assertEqual(project_state.capture(self.root, task_contract=other, new_task=True)["task_contract"], other)
+        again = dict(self.c, schema_version=2, task_id="again")
+        state = project_state.capture(self.root, task_contract=again, new_task=True)
+        self.assertEqual(state["task_contract"]["owner_decisions"], [question])
+        self.assertIn(question["question"], resume_context.render_markdown(resume_context.build_context(self.root)))
+        answer = dict(question, status="confirmed", choice="24 hours",
+                      authority={"kind": "user", "reference": "fixture:reply-1", "statement": "Use 24 hours."})
+        settled = dict(again, owner_decisions=[answer])
+        self.assertIn("capture the current owner", str(verify(settled)["failures"]))
+        project_state.capture(self.root, task_contract=settled)
+        accepted = verify(settled)
+        self.assertEqual(accepted["gate"], "PASS", accepted["failures"])
+        project_state.capture(self.root, task_contract=dict(again, owner_decisions=[question]),
+                              accept_contract_change="Owner requested a review")
+        for stale in (answer, dict(answer, choice="72 hours")):
+            with self.assertRaisesRegex(ValueError, "fresh authority"):
+                project_state.capture(self.root, task_contract=dict(again, owner_decisions=[stale]))
+        renewed = dict(answer, authority=dict(answer["authority"], reference="fixture:reply-2"))
+        project_state.capture(self.root, task_contract=dict(again, owner_decisions=[renewed]))
+
     def test_design_delivery_distinguishes_functional_preview_and_accepted_ui(self):
         from test_behavior_contract import design_decision
         c = copy.deepcopy(self.c)

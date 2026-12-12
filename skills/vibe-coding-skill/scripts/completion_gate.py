@@ -431,6 +431,10 @@ def evaluate(report, acceptance_baseline=None, *, task_contract=None, root=None,
             import behavior_contract
             try:
                 design = behavior_contract.design_completion(task_contract, root)
+                pending = behavior_contract.scoped_owners(task_contract, task_contract["scope"], pending=True)
+                if pending:
+                    result["pending_owner_decisions"] = list(pending)
+                    result["failures"].append("unresolved owner decisions: " + ", ".join(pending))
                 result["design_acceptance"] = design
                 result["failures"].extend(design["failures"])
                 if design["state"] in {"provisional-ui", "functional-only"}:

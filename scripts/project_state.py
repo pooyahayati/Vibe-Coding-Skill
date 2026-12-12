@@ -98,6 +98,9 @@ def current_state(root: Path, task_contract=None, completion_report=None, delive
     design_history = list(previous.get("design_decision_history", []))
     if contract is not None:
         contract = behavior_contract.inherit_design_decisions(retained, contract, design_history)
+        owner_history = behavior_contract.inherit_owners(previous, contract)
+        if owner_history:
+            current["owner_decision_history"] = owner_history
     if retained and contract:
         old_design = behavior_contract.design_decisions(retained.get("design_decisions", []))
         new_design = behavior_contract.design_decisions(contract.get("design_decisions", []))
@@ -191,14 +194,15 @@ def state_path(root: Path, create: bool = False) -> Path:
     return local_workspace.state_path(root, "project-state.json", create=create)
 
 
-def inherit_contract(root: Path, contract: dict) -> dict:
+def inherit_contract(root: Path, contract: dict, *, recorded=False) -> dict:
     """Read-only preparation: return the effective contract for planning/assignment."""
     rc, _ = run_git(root, "rev-parse", "--show-toplevel")
-    if rc != 0:
-        return behavior_contract.validate(contract)
-    previous = load_previous(root) or {}
+    previous = (load_previous(root) or {}) if rc == 0 else {}
     retained = previous.get("task_contract")
     current = behavior_contract.inherit_design_decisions(retained, contract, previous.get("design_decision_history", []))
+    behavior_contract.inherit_owners(previous, current, recorded=recorded)
+    if recorded and current.get("owner_decisions") != contract.get("owner_decisions"):
+        raise ValueError("use the effective contract with retained owner decisions")
     if retained and retained["task_id"] == current["task_id"]:
         losses = behavior_contract.compare(retained, current)
         if losses:
@@ -228,6 +232,10 @@ def read_snapshot(path: Path, root: Path) -> dict[str, Any]:
         raise ValueError("invalid contract revision history")
     if not isinstance(value.get("design_decision_history", []), list):
         raise ValueError("invalid design decision history")
+    if not isinstance(value.get("owner_decision_history", []), list):
+        raise ValueError("invalid owner decision history")
+    for row in value.get("owner_decision_history", []):
+        behavior_contract.owner_decisions([row])
     for record in value.get("design_decision_history", []):
         if not isinstance(record, dict) or set(record) != {"task_id", "decision"} or not behavior_contract.text(record["task_id"]):
             raise ValueError("invalid design decision history record")
@@ -246,7 +254,7 @@ def read_snapshot(path: Path, root: Path) -> dict[str, Any]:
             raise ValueError("retained design history lost its current decision")
         if type(value.get("completion_schema", 2)) is not int or value.get("completion_schema", 2) not in (2, 3):
             raise ValueError("unsupported retained completion workflow")
-    elif any(key in value for key in ("task_contract_sha256", "completion_report", "contract_revisions", "design_decision_history")):
+    elif any(key in value for key in ("task_contract_sha256", "completion_report", "contract_revisions", "design_decision_history", "owner_decision_history")):
         raise ValueError("retained task context is missing its contract")
     value.pop("state_path", None)  # CLI presentation, never a retained binding.
     return value

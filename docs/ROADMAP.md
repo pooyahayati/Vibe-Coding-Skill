@@ -6,10 +6,12 @@ Canonical progress tracker. Reviewed on 2026-12-13, Asia/Tehran. All documented 
 
 | State | Position |
 |---|---|
-| Current phase | [R44–R48](improvement-implementation-plan.md#r44) complete. [PR #119](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/119) merged as `331574ac8e476e56b20e4732ec3d604a2d41901e` after all six workflows passed. |
-| Delivery state | Version [1.9.2](UPDATES.md#192--more-reliable-completion-and-recovery) includes R1–R48. See the [release record](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/tag/v1.9.2) for the published ZIP and checksum. |
-| Next action | No open implementation packages. Keep new work in the [register](#roadmap-register) and track installation separately. |
-| Next unallocated ID | **R49** |
+| Current phase | [R49–R50](improvement-implementation-plan.md#r49) implemented for 1.9.3. |
+| Delivery state | [1.9.3 changes](UPDATES.md#193--clearer-owner-choices-and-shorter-instructions) cover R1–R50. Verify the [published ZIP and checksum](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/tag/v1.9.3) separately from local installation. |
+| Next action | Record new work in the [register](#roadmap-register). |
+| Next unallocated ID | **R51** |
+
+Previous cycle [R44–R48](improvement-implementation-plan.md#r44) shipped in [1.9.2](UPDATES.md#192--more-reliable-completion-and-recovery) after [PR #119](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/119) merged as `331574ac8e476e56b20e4732ec3d604a2d41901e`.
 
 <a id="current-cycle-r40-r41"></a>
 
@@ -147,6 +149,8 @@ Legacy aliases explain old conversations, PRs and technical references. In parti
 | R46 | None | [Design history and delivery context](improvement-implementation-plan.md#r46) | **Complete** | Tested intermediate proposals, cross-task history and scoped evidence with and without current inputs. |
 | R47 | None | [WordPress installation claims](improvement-implementation-plan.md#r47) | **Complete** | Packaged ZIPs and simulated WP-CLI exercised upgrade, reinstall and invalid inventory. |
 | R48 | None | [Evaluation fidelity](improvement-implementation-plan.md#r48) | **Complete** | 16 risk scenarios and 5 project cases matched their expected outcomes. Both approval directions checked. |
+| R49 | None | [Decision ownership](improvement-implementation-plan.md#r49) | **Implemented in 1.9.3** | Retain unresolved questions and sourced answers. Hold dependent work and keep unrelated tasks available. |
+| R50 | None | [Lean instructions](improvement-implementation-plan.md#r50) | **Implemented in 1.9.3** | Link definitive rules where they apply. Keep required controls, routing and the portable skill aligned. |
 
 ## Numbering policy
 
@@ -157,7 +161,7 @@ Legacy aliases explain old conversations, PRs and technical references. In parti
 
 ## Scope and execution rules
 
-- R44–R48 harden existing workflow checks and fixtures. Retain the lightweight path for small tasks.
+- R49–R50 keep small tasks lightweight. No new approval, file or test quota for routine work.
 - Work on one package at a time. Record its branch/PR, relevant checks, acceptance, blocker and next action at meaningful transitions.
 - Preserve Head authority, the sole UI/UX specialist, risk floors, required findings, scoped evidence freshness and current-source checks for new tasks.
 - Reuse existing preparation caching, test selection and valid evidence. Add only meaningful missing regressions; no test-count target, coverage quota, model evaluation or new framework.

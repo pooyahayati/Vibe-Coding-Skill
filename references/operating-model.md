@@ -19,11 +19,20 @@ For a new project or other material body of work, explain four things in a few s
 3. the first visible/runnable result;
 4. how that result will be accepted.
 
-Do not delegate inferable implementation details to the user. Ask for a product, data, security, scope, or recurring-cost decision only when it is materially user-owned.
+### Owner decisions
 
-Seek approval for a material decision once with a concrete option. Do not repeatedly reopen a decision that is already settled unless new evidence materially changes it.
+Apply this to existing projects and follow-ups too. Before Define, a material change or resuming work, check the basis for the outcome.
 
-Within approved boundaries, choose routine implementation details autonomously.
+| Situation | Action |
+|---|---|
+| Current instruction or applicable, approved project decision | Use it within scope. Reopen only when material facts or the instruction change. Existing code can establish current behavior but cannot authorize a new policy. |
+| Missing technical fact | Inspect code, supported documentation or a focused experiment. Label remaining uncertainty. Choose reversible technical details within approved constraints. |
+| Unsettled product choice or conflicting sources | Ask when alternatives change user-visible behavior, pricing, roles, privacy, retention, scope, architecture, recurring cost or delivery. Give concrete options and their effects. Group related questions and wait only on dependent work. |
+| Explicit delegation | Choose and explain the result within the delegated scope. A general preference for autonomy cannot grant access, spend money, delete data or authorize deployment. Keep applicable risk and host controls. |
+
+For “expire unpaid orders automatically”, inspect existing policy before proposing a deadline. If none exists, ask when the order should expire and explain the effect on reservations. You can inspect the existing scheduler while waiting. Do not code a guessed deadline or embed it in an acceptance test. A reply such as “do it” settles a single clear proposal. Clarify its reach when several independent actions are plausible.
+
+Keep ordinary choices inline. Use [scoped owner decisions](shared-improvement-contracts.md#product-decisions-r49) for consequential product choices in retained work. Reuse the existing visual decision route for design and the [README owner guidance](project-state-and-traceability.md#project-readme) for attribution and licensing. Never ask twice for the same decision. Compare the delivered result to the original source before acceptance.
 
 ## Discovery stop condition
 
@@ -102,9 +111,7 @@ For unfamiliar/version-sensitive APIs, configuration or migrations, use the [ver
 
 Do not assign one universal "best language" to small, medium, or large projects. Select databases separately from application language using the data model, transaction/concurrency needs, search/query needs, recovery, and deployment environment.
 
-For uncertain performance or specialized workloads:
-
-`Question → Minimal representative spike → Evidence → Decision`
+For uncertain performance or specialized workloads, use a [technical spike](#technical-spikes).
 
 ### Decision record
 
@@ -170,9 +177,7 @@ The absence of one of these concerns is a reason not to add its ceremony.
 
 ## Technical spikes
 
-`Question → Minimal Experiment → Evidence → Decision`
-
-A spike is bounded and disposable.
+Define the question, run a minimal representative experiment, then decide from the evidence. Keep the experiment bounded and disposable.
 
 ## Task sizing
 

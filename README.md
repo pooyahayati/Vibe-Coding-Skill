@@ -4,7 +4,7 @@
 
 A risk-adaptive engineering Head for AI-assisted development of small, medium and large software projects, including WordPress plugins. Works with OpenAI Codex, Claude Code and compatible skill-based agents.
 
-Current version: `1.9.2` — [stable release and portable ZIP](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/tag/v1.9.2).
+Current version: `1.9.3` — [stable release and portable ZIP](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/tag/v1.9.3).
 
 ## One engineering Head, focused specialists
 
@@ -21,7 +21,7 @@ Before adding a subsystem, dependency or service, inspect the existing alternati
 | Stage | What happens | Who does it | When it applies |
 |---|---|---|---|
 | **1 · Discover** | Inspect rules, affected code, boundaries and risk; route capabilities. | **Head**; **Supporting:** debugging, necessary UI assessment, Graphify. | New objective or changed scope/impact evidence. |
-| **2 · Define** | State the outcome, scope, protected behavior and acceptance criteria. | **Head**; **Supporting:** UI flows, security boundaries, API obligations. | Material requirements remain unclear; reuse settled decisions. |
+| **2 · Define** | Confirm the intended outcome and protect existing behavior. | **Head** with the owner for unresolved product choices. Specialists clarify constraints. | [Ask once](references/operating-model.md#owner-decisions) when alternatives matter. Reuse settled answers and continue independent work. |
 | **3 · Plan** | Choose approach, installation target, ownership, sequence and checks; preflight Trivy for publication. | **Head**; relevant specialists **Supporting**. | New product/startup decisions; a written plan for high-risk or cross-boundary work. |
 | **4 · Design** | Resolve changed UI, API and security decisions. | **Both:** selected specialists design their domains; Head owns architecture/integration. | Changed interfaces or trust boundaries need design. |
 | **5 · Build** | Implement and integrate small runnable slices and selected packaging. | **Head**; **Both** on assigned domain surfaces; debugging **Supporting**. | Scope and necessary design decisions are ready. |

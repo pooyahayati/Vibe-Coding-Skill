@@ -1,8 +1,8 @@
 # Shared Improvement Contracts (P0)
 
-Status: B1/B2 behavior propagation, E1 collected local receipts and E2 schema-3 receipt resolution/manual-observation records are implemented; package merge status is tracked in the roadmap. In-flight schema-2 reports remain supported as declared evidence. Imported remote claims need a separate trusted resolver and remain unverified by this local implementation. S1 instruction compatibility assessment is implemented; S2 assignment/return acceptance is implemented; integration/delivery status remains in the roadmap. Implementation and merge status are separate; see the roadmap.
+Use this reference for implementation and migration. Existing [verification](execution-and-verification.md), [specialist authority](specialist-authority.md) and [local workspace](local-workspace-and-repository-purity.md) rules remain active.
 
-Read this reference when implementing those packages or their migration. It is not an additional checklist for every product task. Existing [verification](execution-and-verification.md), [specialist authority](specialist-authority.md) and [local workspace](local-workspace-and-repository-purity.md) rules remain active.
+Schema-2 reports remain declared evidence. Imported remote claims remain unverified without a separate trusted resolver. A qualifying receipt proves its recorded binding and result only. Review assertion quality, host trust and specialist integration separately.
 
 ## Common identity and ownership
 
@@ -53,6 +53,27 @@ A tiny task can reuse one concise description and a manual or static obligation 
   ]
 }
 ```
+
+### Product decisions (R49)
+
+Use optional `owner_decisions` only for material product choices in a retained version-2 task contract. Keep a single record per question with a stable ID and narrow project-relative paths. Do not duplicate visual decisions, technical details or task permissions here.
+
+```json
+{"id":"expiry","scope":["orders"],"question":"When do unpaid orders expire?","status":"pending"}
+```
+
+| Status | Additional fields | Effect |
+|---|---|---|
+| `pending` | None | Missing or conflicting answer. |
+| `proposed` | `choice` | A suggestion, still unresolved. |
+| `confirmed` | `choice`, `authority` with kind `user` or `project` | Reuse the sourced answer within scope. |
+| `delegated` | `choice`, `authority` with kind `delegation` | Record the selected option under explicit, bounded delegation. |
+
+Authority contains `kind`, an actual `reference` to the message or approved project rule and a short `statement` of its scope. Inspect the source. Never manufacture a reference. A stored record cannot authenticate a conversation or establish technical safety. Reuse the ID for the same question and paths. A revised answer requires fresh authority.
+
+Capture decisions once with the existing `project_state.py capture --task-contract` before dependent assignments and evidence. Use the resulting contract for planning and completion. Validate plans against that retained snapshot. Pending choices hold affected workstreams and their dependents. Split independent scope when useful. Read-only proposal work may continue. A passing test cannot settle a choice. On a changed answer reconcile affected criteria, assignments and evidence through their existing revision paths.
+
+Capture, handoff and resume preserve choices and prior sources across tasks. Disjoint tasks keep their own format. Older version-2 readers reject the extension. Reconcile a relevant version-1 contract into version 2 before recording decisions. Existing contracts without the field, completion reports and receipts retain their formats. No separate decision file is required.
 
 ### Owner design decisions (R40)
 
@@ -207,7 +228,3 @@ T4 populates the already-supported optional receipt `log` object; receipt, contr
 External contract, receipt and handoff formats keep their existing versions. The local snapshot adds revision history and a retained recovery copy; legacy snapshots without those additions are readable and acquire the copy on the next successful capture. New workspace IDs exclude mutable remotes; a unique metadata-bound legacy ID is kept unchanged, including receipt bindings. Ambiguous identity or unrecoverable obligations require explicit reconciliation. Never rewrite receipt hashes or downgrade completion schemas to make migration pass. See [recovery](recovery-and-resume.md) and [specialist revision transitions](specialist-composition.md#contract-revisions).
 
 T1 adds optional `risk_facts` provenance within the task contract and an explicit [incidental-risk reconciliation](project-state-automation.md#correcting-an-incidental-risk-floor); required fields and receipt/report formats are unchanged. Legacy contracts keep their tier until an explicit Head review. The assessment never independently authorizes lowering a retained tier or dropping commitments. Older classifiers may conservatively re-escalate incidental signals; use the updated tools consistently for this route. Reconciliation changes the contract digest, so previously bound evidence must not be rewritten to match it.
-
-## P0 exit and next packages
-
-P0 settles shared contracts and migration; B1/B2 preserve behavior. E1 collects locally and E2 resolves collected/manual receipts at completion; S1 assesses instruction compatibility; S2 validates scoped returns and separately bound Head acceptance. Acceptance cases remain in the [implementation plan](https://github.com/pooyahayati/Vibe-Coding-Skill/blob/main/docs/improvement-implementation-plan.md). A qualifying receipt proves the recorded binding/result, not adequate assertions, a tamper-resistant host or specialist integration acceptance.
