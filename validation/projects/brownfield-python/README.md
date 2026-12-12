@@ -1,1 +1,3 @@
-# Brownfield Python App\n\nSmall existing application used for validation.\n
+# Brownfield Python App
+
+Small existing application used for validation.

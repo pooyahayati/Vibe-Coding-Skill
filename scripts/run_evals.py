@@ -31,12 +31,12 @@ def main() -> int:
         expected = scenario["expected_tier"]
         approval_expected = scenario["approval_required"]
         tier_ok = result["tier"] == expected
-        approval_ok = (not approval_expected) or bool(result["approval_required"])
+        approval_ok = type(approval_expected) is bool and result["approval_required"] is approval_expected
         rows.append({"id": scenario["id"], "expected_tier": expected, "actual_tier": result["tier"], "tier_ok": tier_ok, "approval_ok": approval_ok})
         if not tier_ok:
             failures.append(f"{scenario['id']}: expected tier {expected}, got {result['tier']}")
         if not approval_ok:
-            failures.append(f"{scenario['id']}: expected approval requirement")
+            failures.append(f"{scenario['id']}: expected approval_required={approval_expected}, got {result['approval_required']}")
 
     print(json.dumps({"results": rows, "failures": failures}, indent=2))
     return 1 if failures else 0

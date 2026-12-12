@@ -1,1 +1,3 @@
-# Auth DB Fixture\n\nAuthentication and database migration validation fixture.\n
+# Auth DB Fixture
+
+Authentication and database migration validation fixture.

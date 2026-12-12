@@ -1,1 +1,3 @@
-FROM node:22-alpine\nWORKDIR /app\nCOPY . .\n
+FROM node:22-alpine
+WORKDIR /app
+COPY . .

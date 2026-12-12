@@ -339,7 +339,14 @@ class NativeTrivyReleaseTests(unittest.TestCase):
         self.assertEqual(self.command[-1], str(self.target))
         self.assertNotIn("docker", self.command)
         self.assertIn("--skip-db-update=false", self.command)
-        self.assertEqual(self.scan(stderr="WARN unsupported input")['gate'], "WARN")
+        warning = self.scan(stderr="WARN unsupported input")
+        self.assertEqual(warning["gate"], "WARN")
+        argv = ["trivy_compat.py", "--release-target", str(self.target), "--output", str(self.output), "--json"]
+        for scan, code in ((result, 0), (warning, 1), ({"gate": "BLOCK"}, 2)):
+            with mock.patch.object(sys, "argv", argv), mock.patch.object(trivy_compat, "release_scan", return_value=scan), \
+                    mock.patch("builtins.print") as output:
+                self.assertEqual(trivy_compat.main(), code)
+                self.assertEqual(json.loads(output.call_args.args[0])["gate"], scan["gate"])
 
     def test_native_filesystem_report_accepts_path_spelling_not_another_target(self):
         for artifact_type in ("filesystem", "repository"):

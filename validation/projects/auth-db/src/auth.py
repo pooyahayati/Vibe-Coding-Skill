@@ -1,1 +1,2 @@
-def authorize(user, action):\n    return bool(user and action)\n
+def authorize(user, action):
+    return bool(user and action)

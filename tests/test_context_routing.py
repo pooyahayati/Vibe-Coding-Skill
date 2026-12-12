@@ -1412,6 +1412,13 @@ class ExecutionPlanTests(unittest.TestCase):
         )
         self.assertEqual(result["gate"], "APPROVAL_REQUIRED")
         self.assertIn("scope", result["triggered"])
+        for item in ({"path": "src/payments/gateway.php", "action": "modify"},
+                     {"path": "src/checkout/new.php", "action": "rename", "previous_path": "src/payments/old.php"}):
+            self.assertEqual(self.planner.evaluate_drift(plan, {"changed_paths": [item]})["gate"], "APPROVAL_REQUIRED")
+        for bad in ({"changed_paths": None}, {"changed_paths": [{}]}, {"security": True}):
+            invalid = self.planner.evaluate_drift(plan, bad)
+            self.assertEqual(invalid["gate"], "BLOCK")
+            self.assertFalse(invalid["approval_required"])
 
     def test_plan_root_coverage_and_equivalent_relative_paths_preserve_literal_names(self):
         for scope in (".", "./", ".\\", "././"):

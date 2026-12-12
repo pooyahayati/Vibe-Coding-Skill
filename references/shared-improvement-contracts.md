@@ -184,6 +184,10 @@ The caller chooses the expected workflow from the retained task contract/context
 
 Additive optional descriptive fields can remain compatible within a format version. Changes to required fields, encoded meanings, individual evidence qualification or trust boundaries require a new format version and explicit migration. A workflow sufficiency change may keep existing formats only with a named policy and explicit compatibility decision preserving retained obligations and evidence validity, as in T3 below. Implementation must reject unsupported safety-relevant fields/versions rather than ignore them. P0 changes no runtime schema, release version, installation or host configuration. Review release-version compatibility after the actual implementation; do not promise a release number here.
 
+### Continuity checks (R44–R46)
+
+Keep task contracts 1/2, receipts 1 and completion 3 under `outcome-and-obligation-v1`. Existing assignments, receipt contents and approval records stay intact. Retain newly raised risk and formal routes before relying on a plan. Reconcile changed contract digests through the existing revision path. Reuse unchanged scoped evidence with independently current inputs. An intermediate proposal cannot transfer a previous design approval to a different choice, basis, scope or status. No authority or current environment is inferred from historical state.
+
 ### Task-contract version 2 (R35-R39)
 
 Version 2 adds conditional `verification_baseline`, criterion `security_boundary` and requirement `context_keys`; other task semantics stay the same. Use it for these controls, not as a compulsory record for small edits. Its known fields are strict; older Heads reject the contract version. Receipt version 1, handoff version 1, execution-plan version 1 and completion-report version 3 do not change: their existing contract digests bind the new obligations. Contract version 2 cannot use legacy declared completion or downgrade to version 1, including during reconciliation.

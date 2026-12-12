@@ -1,20 +1,16 @@
 # Improvement Roadmap
 
-Canonical progress tracker. Reviewed: 2026-12-07, Asia/Tehran. All documented improvement packages use one permanent sequence, starting at **R1**.
+Canonical progress tracker. Reviewed on 2026-12-13, Asia/Tehran. All documented improvement packages use one permanent sequence, starting at **R1**.
 
 ## Current position
 
 | State | Position |
 |---|---|
-| Published runtime | [Latest published stable release](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/latest). |
-| Local installation | Active **1.9.0**, verified 2026-11-15. All 82 installed files match the published ZIP byte-for-byte; offline installation PASS with no warnings. Previous 1.8.1 default backed up outside discovery; no assignments stopped. |
-| Review baseline | Main `31c0d83de94e81db40aeffd3bc1fc43d8e999ca8`, runtime 1.8.1 and UI/UX specialist 3.7.1; observed design-approval loss across a real task handoff, checked against retained records and validation code. See the [evidence boundaries](improvement-implementation-plan.md#ui-decision-audit-baseline). |
-| Overall progress | R1-R41 were delivered in prior versions. R42-R43 are included in the 1.9.1 source. |
-| Current phase | R42 README guidance and R43 document organization packaged for [1.9.1](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/tag/v1.9.1). |
-| Next action | Use the release record for publication evidence and the next free ID for future work. |
-| Next unallocated ID | **R44**. Continue the same sequence for later improvements. |
-| Delivery state | The [1.9.1 release record](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/tag/v1.9.1) identifies the published assets. Historical 1.9.0 delivery and installation evidence is retained below. |
-| Blockers / limits | No delivery blocker. Live Context7 coverage, conversation authenticity, subjective design quality and measured product speed/capacity remain outside this mechanism validation. |
+| Released baseline | [1.9.1](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/tag/v1.9.1) at `9561102ddc56e474b47b0e7117ccb530cc651627` includes R1–R43. |
+| Current phase | [R44–R48](improvement-implementation-plan.md#r44) implemented in source and the portable mirror. See the [register](#roadmap-register) for evidence. |
+| Delivery state | [Integration record](https://github.com/pooyahayati/Vibe-Coding-Skill/pulls?q=is%3Apr+head%3Acodex%2Fr44-r48-workflow-reliability) · [Unreleased changes](CHANGELOG.md#unreleased). |
+| Next action | Verify the integrated revision before preparing the next patch release. |
+| Next unallocated ID | **R49** |
 
 <a id="current-cycle-r40-r41"></a>
 
@@ -147,6 +143,11 @@ Legacy aliases explain old conversations, PRs and technical references. In parti
 | R41 | None | [Design acceptance bound to UI delivery](improvement-implementation-plan.md#r41) | **Complete** | [PR #116](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/116); released and installed as 1.9.0. |
 | R42 | None | [Project README defaults and owner preferences](improvement-implementation-plan.md#r42) | **Implemented for 1.9.1** | [Product README guidance](../references/project-state-and-traceability.md#project-readme). |
 | R43 | None | [Project document roles and path compatibility](improvement-implementation-plan.md#r43) | **Implemented for 1.9.1** | Extracted package passed mixed-layout bootstrap, routing, handoff, resume and conflict checks. [Document catalog](../references/project-documentation.md). |
+| R44 | None | [Retained risk, assignments and scope](improvement-implementation-plan.md#r44) | **Implemented** | Raised risk and missing assignments block stale contracts. Structured changes and both rename paths are checked. |
+| R45 | None | [Receipt and scan outcomes](improvement-implementation-plan.md#r45) | **Implemented** | Normalized completion status, per-criterion receipt coverage and Trivy exit codes checked. |
+| R46 | None | [Design history and delivery context](improvement-implementation-plan.md#r46) | **Implemented** | Tested intermediate proposals, cross-task history and scoped evidence with and without current inputs. |
+| R47 | None | [WordPress installation claims](improvement-implementation-plan.md#r47) | **Implemented** | Packaged ZIPs and simulated WP-CLI exercised upgrade, reinstall and invalid inventory. |
+| R48 | None | [Evaluation fidelity](improvement-implementation-plan.md#r48) | **Implemented** | 16 risk scenarios and 5 project cases matched their expected outcomes. Both approval directions checked. |
 
 ## Numbering policy
 
@@ -157,7 +158,7 @@ Legacy aliases explain old conversations, PRs and technical references. In parti
 
 ## Scope and execution rules
 
-- R42 covers the product README. R43 covers project documents, their runtime discovery and the maintainer repository's documentation layout.
+- R44–R48 harden existing workflow checks and fixtures. Retain the lightweight path for small tasks.
 - Work on one package at a time. Record its branch/PR, relevant checks, acceptance, blocker and next action at meaningful transitions.
 - Preserve Head authority, the sole UI/UX specialist, risk floors, required findings, scoped evidence freshness and current-source checks for new tasks.
 - Reuse existing preparation caching, test selection and valid evidence. Add only meaningful missing regressions; no test-count target, coverage quota, model evaluation or new framework.

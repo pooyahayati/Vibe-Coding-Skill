@@ -490,6 +490,12 @@ class PortableIntegrationTests(unittest.TestCase):
         contract_path = self.json_file("root-contract", contract)
         plan = self.cli("execution_plan.py", "draft", "--root", self.product,
                         "--task-contract", contract_path, "--path", "scripts/[id]/feature.py", "--json")
+        self.assertEqual(plan["task_contract"], dict(contract, risk_tier=1))
+        stale = self.cli("execution_plan.py", "validate", self.json_file("before-retention", plan),
+                         "--task-contract", contract_path, "--json", expected=2)
+        self.assertTrue(any("effective routed contract" in f for f in stale["failures"]))
+        contract_path = self.json_file("retained-contract", dict(contract, risk_tier=1))
+        self.cli("project_state.py", "capture", "--root", self.product, "--task-contract", contract_path, "--json")
         first = plan["workstreams"][0]
         first.update(id="root", owner="agent-a", scope=["."])
         plan["workstreams"].append(dict(copy.deepcopy(first), id="nested", owner="agent-b", scope=["./scripts"]))
@@ -513,10 +519,11 @@ class PortableIntegrationTests(unittest.TestCase):
         (self.product / "settings.txt").write_text("accepted", encoding="utf-8")
         self.git("add", ".")
         self.git("commit", "-qm", "light fixture")
-        contract = self.contract()
+        contract = dict(self.contract(), objective="Correct a typo in the fixture label")
         contract_path = self.json_file("contract", contract)
         plan = self.cli("execution_plan.py", "draft", "--root", self.product, "--task-contract", contract_path, "--json")
         self.assertFalse(plan["execution_plan_required"])
+        self.assertEqual(plan["task_contract"], contract)
         self.assertEqual(plan["workstreams"][0]["criterion_ids"], ["label"])
         self.assertEqual(self.cli("execution_plan.py", "validate", self.json_file("plan", plan),
                                  "--task-contract", contract_path, "--json")["gate"], "PASS")

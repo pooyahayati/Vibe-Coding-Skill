@@ -159,6 +159,24 @@ def draft(
     classified_tier = tier
     if contract is not None:
         tier = max(tier, contract["risk_tier"])
+        # validate() returned a copy. The effective contract, not the discovery
+        # input, is the one to retain before assigning work or collecting receipts.
+        contract["risk_tier"] = tier
+        if risk_facts:
+            contract["risk_facts"] = risk_facts
+        ids = list(contract.get("specialist_assignment_ids", []))
+        for selected in route["required_specialists"]:
+            if not (selected["active_in_stage"] and selected["handoff_required"]):
+                continue
+            if any(a.get("specialist_id") == selected["id"] and a.get("stage") == stage
+                   and a.get("assignment_id") in ids for a in specialist_handoffs or []):
+                continue
+            aid = behavior.routed_assignment_id(selected["id"], stage)
+            if aid not in ids:
+                ids.append(aid)
+        if ids:
+            contract["specialist_assignment_ids"] = ids
+        contract = behavior.validate(contract)
     task_scope = str(route["task"].get("scope", {}).get("level") or "unknown")
     integration_points = route["integration_points"]
 
@@ -295,8 +313,9 @@ def validate_plan(plan: dict[str, Any], task_contract: dict[str, Any] | None = N
     try:
         if not isinstance(handoffs, list):
             raise ValueError("bound specialist assignments must be an array")
-        contract = task_contract or plan.get("task_contract")
+        contract = plan.get("task_contract") or task_contract
         ids = set()
+        bound = set()
         for assignment in handoffs:
             if contract is None:
                 raise ValueError("specialist assignment lost retained task contract")
@@ -304,8 +323,18 @@ def validate_plan(plan: dict[str, Any], task_contract: dict[str, Any] | None = N
             if assignment["assignment_id"] in ids:
                 raise ValueError("duplicate specialist assignment in plan")
             ids.add(assignment["assignment_id"])
+            if assignment["assignment_id"] in contract.get("specialist_assignment_ids", []):
+                bound.add((assignment["specialist_id"], assignment["stage"]))
         if contract and set(contract.get("specialist_assignment_ids", [])) - ids:
             raise ValueError("plan lost required specialist assignments")
+        if contract:
+            route = plan["context_plan"]
+            formal = [s for s in route["required_specialists"] if s["handoff_required"]]
+            if formal != plan["specialist_assignments"]:
+                raise ValueError("formal specialist routes differ from the routing snapshot")
+            for selected in formal:
+                if selected["active_in_stage"] and (selected["id"], route["task"]["stage"]) not in bound:
+                    raise ValueError("active formal specialist needs a retained stage assignment: " + selected["id"])
     except (ValueError, TypeError, KeyError) as exc:
         failures.append(str(exc))
     warnings: list[str] = []
@@ -524,7 +553,10 @@ def evaluate_drift(
     plan: dict[str, Any],
     change: dict[str, Any],
 ) -> dict[str, Any]:
-    invalid: list[str] = []
+    if not isinstance(change, dict) or not change:
+        return {"gate": "BLOCK", "approval_required": False, "triggered": [],
+                "failures": ["provide a change object with paths or explicit drift flags"]}
+    invalid = sorted(set(change) - set(APPROVAL_TRIGGERS) - {"changed_paths"})
     triggered: list[str] = []
     for key in APPROVAL_TRIGGERS:
         value = change.get(key, False)
@@ -533,10 +565,25 @@ def evaluate_drift(
         elif value:
             triggered.append(key)
 
-    changed_paths = change.get("changed_paths", [])
-    if changed_paths is not None and not isinstance(changed_paths, list):
+    supplied = change.get("changed_paths", [])
+    changed_paths = []
+    if not isinstance(supplied, list):
         invalid.append("changed_paths")
-    elif isinstance(changed_paths, list) and changed_paths:
+    else:
+        for index, row in enumerate(supplied):
+            paths = [row]
+            if isinstance(row, dict):
+                action = row.get("action")
+                fields = {"path", "action", "previous_path"} if action == "rename" else {"path", "action"}
+                if action not in ("add", "modify", "delete", "rename") or set(row) != fields:
+                    invalid.append(f"changed_paths[{index}]")
+                    continue
+                paths = [row["previous_path"], row["path"]] if action == "rename" else [row["path"]]
+            if not all(isinstance(p, str) and p.strip() for p in paths):
+                invalid.append(f"changed_paths[{index}]")
+                continue
+            changed_paths.extend(paths)
+    if changed_paths:
         scopes = [
             str(scope)
             for row in plan.get("workstreams", [])
@@ -547,7 +594,7 @@ def evaluate_drift(
         uncovered = [
             str(path)
             for path in changed_paths
-            if isinstance(path, str) and not path_covered(path, scopes)
+            if not path_covered(path, scopes)
         ]
         if uncovered and "scope" not in triggered:
             triggered.append("scope")
@@ -555,7 +602,7 @@ def evaluate_drift(
     if invalid:
         return {
             "gate": "BLOCK",
-            "approval_required": True,
+            "approval_required": bool(triggered),
             "triggered": triggered,
             "failures": [
                 "invalid drift fields: " + ", ".join(sorted(invalid))

@@ -124,7 +124,7 @@ For new or materially redesigned UI, retain consequential owner choices and pend
 
 During Define, reuse existing criteria and state the actor's action and observable result, adding only material failure/protected-state expectations. A tiny task can use one short statement; read the behavior-contract section in `references/operating-model.md` for examples and conditional persistence.
 
-When using a structured task contract, preserve it with the planner/state `--task-contract` options and validate edited plans against the independently retained contract. Read `references/context-routing-and-execution.md` and `references/project-state-automation.md` for propagation, reported outcomes and useful handoffs. Keep inline/legacy routes lightweight; propagation is not execution proof.
+For structured work, retain the planner's effective `task_contract` with its risk floor and active formal specialist IDs before assignment or evidence collection. Use that independent snapshot for validation, capture and completion. See `references/context-routing-and-execution.md` and `references/project-state-automation.md`. Keep inline/legacy routes lightweight. A plan alone proves no execution.
 
 A new execution plan is REQUIRED when:
 

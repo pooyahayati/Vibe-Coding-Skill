@@ -181,6 +181,9 @@ class SpecialistTests(unittest.TestCase):
 
     def test_domain_semantics_docs_and_sensitive_risk_do_not_select_unrelated_skills(self):
         self.assertEqual(manager.select_specialists("Describe API authentication", ["docs/API.md"]), [])
+        for path, facts in (("SKILL.md", None), ("docs/rules.md", {"change_effect": "behavioral"})):
+            self.assertEqual([s["id"] for s in manager.select_specialists(
+                "Change mandatory authorization gates", [path], risk_facts=facts)], ["security-and-hardening"])
         self.assertEqual(manager.select_specialists("Fix isolated calculation", ["lib/math.py"]), [])
         debug = manager.select_specialists("Unknown cause", facts={"concern": "debugging"}, stage="build")
         self.assertEqual([row["id"] for row in debug], ["debugging-and-error-recovery"])

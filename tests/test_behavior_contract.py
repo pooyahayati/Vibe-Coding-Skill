@@ -34,6 +34,40 @@ def design_decision(key="primary-palette", kind="choice"):
 
 
 class BehaviorContractTests(unittest.TestCase):
+    def test_planning_retains_raised_risk_and_active_formal_routes(self):
+        import specialist_handoff
+        c = dict(contract(1), objective="Roll out the version change")
+        facts = {"operation": "feature", "environment": "production",
+                 "data_sensitivity": "none", "change_boundary": "local"}
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            p = execution_plan.draft(root, c["objective"], task_contract=c, risk_facts=facts)
+            effective = p["task_contract"]
+            self.assertEqual((c["risk_tier"], effective["risk_tier"], effective["risk_facts"]), (1, 3, facts))
+            self.assertEqual(execution_plan.validate_plan(p, c)["gate"], "BLOCK")
+            self.assertEqual(execution_plan.validate_plan(p, effective)["gate"], "PASS")
+            p.update(task_contract=c, task_contract_sha256=behavior.digest(c))
+            self.assertEqual(execution_plan.validate_plan(p, c)["gate"], "BLOCK")
+            p = execution_plan.draft(root, c["objective"], stage="verify", task_contract=c,
+                                     explicit_specialists=["security-and-hardening"])
+            self.assertEqual(execution_plan.validate_plan(p, c)["gate"], "BLOCK")
+            effective = p["task_contract"]
+            aid, = effective["specialist_assignment_ids"]
+            spec = {"format": "vibe-specialist-assignment", "schema_version": 1, "task_id": c["task_id"],
+                    "assignment_id": aid, "specialist_id": "security-and-hardening", "stage": "verify",
+                    "contract_sha256": behavior.digest(effective), "criterion_ids": ["label"], "scope": c["scope"],
+                    "settled_decisions": [], "protected_invariants": ["Stored setting unchanged"],
+                    "authorized_actions": [], "evidence_requirement_ids": ["view"],
+                    "platform": {"stack": "fixture", "runtime": "Python"}}
+            p["bound_specialist_assignments"] = [spec]
+            self.assertEqual(execution_plan.validate_plan(p, c)["gate"], "BLOCK")
+            self.assertEqual(execution_plan.validate_plan(p, effective)["gate"], "PASS")
+            with self.assertRaisesRegex(ValueError, "specialist and stage"):
+                specialist_handoff.validate_assignment(dict(spec, stage="review"), effective)
+            inactive = execution_plan.draft(root, c["objective"], stage="ship", task_contract=c,
+                                            explicit_specialists=["ui-ux-skill"])
+            self.assertNotIn("specialist_assignment_ids", inactive["task_contract"])
+
     def test_design_authority_cannot_be_inferred_or_reused_for_changed_choices(self):
         c = contract()
         c["schema_version"] = 2
@@ -116,6 +150,15 @@ class BehaviorContractTests(unittest.TestCase):
             state = project_state.capture(root, task_contract=backend, new_task=True)
             self.assertEqual(state["task_contract"]["design_decisions"], pending["design_decisions"])
             self.assertEqual(state["design_decision_history"][-1]["decision"]["status"], "approved")
+            recycled = copy.deepcopy(pending)
+            recycled["design_decisions"][0].update(status="approved",
+                authority=copy.deepcopy(approved["design_decisions"][0]["authority"]))
+            with self.assertRaisesRegex(ValueError, "reuse previous owner authority"):
+                project_state.capture(root, task_contract=recycled, new_task=True)
+            with self.assertRaisesRegex(ValueError, "reuse previous owner authority"):
+                behavior.design_completion(recycled, root)
+            recycled["design_decisions"][0]["authority"]["reference"] = "conversation:sample-2"
+            self.assertEqual(project_state.inherit_contract(root, recycled), recycled)
             handoff = project_state.handoff(root, False)
             self.assertIn('"status": "proposed"', handoff["markdown"])
             resumed = resume_context.build_context(root)
@@ -217,7 +260,8 @@ class BehaviorContractTests(unittest.TestCase):
                 self.assertEqual(execution_plan.validate_plan(plan, c)["gate"], "PASS")
                 with tempfile.TemporaryDirectory() as td:
                     nested = execution_plan.draft(Path(td), c["objective"], ["./scripts/[id]/feature.py"], task_contract=c)
-                self.assertEqual(execution_plan.validate_plan(nested, c)["gate"], "PASS")
+                self.assertEqual(execution_plan.validate_plan(nested, c)["gate"], "BLOCK")
+                self.assertEqual(execution_plan.validate_plan(nested, dict(c, risk_tier=1))["gate"], "PASS")
 
     def test_contract_rejects_invalid_identity_behavior_and_requirement_links(self):
         original = contract()

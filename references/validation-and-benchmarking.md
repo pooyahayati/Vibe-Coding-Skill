@@ -14,7 +14,7 @@ python scripts/run_project_validations.py
 
 The validation pack covers tiny static changes, brownfield work, authentication, destructive production migration, and third-party payment integration.
 
-Each fixture is initialized as a real temporary Git repository. The runner verifies risk tier, approval requirement, bootstrap profile, integration-gate behavior, and that read-only checks do not mutate the repository.
+The runner checks text integrity, Python/JSON syntax and separate Dockerfile instructions before initializing each fixture as a temporary Git repository. It verifies case paths, risk tier, both required and unnecessary approvals, bootstrap success/profile, integration-gate behavior and read-only checks. This validates the scenarios without running the sample applications.
 
 Fixtures are intentionally small. They test policy behavior, not framework performance.
 

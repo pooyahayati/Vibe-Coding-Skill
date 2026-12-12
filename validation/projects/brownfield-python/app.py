@@ -1,1 +1,2 @@
-def health():\n    return {"status": "ok"}\n
+def health():
+    return {"status": "ok"}

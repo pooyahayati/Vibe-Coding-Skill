@@ -78,6 +78,8 @@ class WordPressArtifactTests(unittest.TestCase):
                 (subprocess.CompletedProcess([], 0, "[broken", ""), "not valid JSON"),
                 (subprocess.CompletedProcess([], 0, '{}', ""), "must be a plugin array"),
                 (subprocess.CompletedProcess([], 0, '["demo-plugin"]', ""), "must be a plugin array"),
+                (subprocess.CompletedProcess([], 0, '[{}]', ""), "initial plugin state unknown"),
+                (subprocess.CompletedProcess([], 0, '[{"name":" "}]', ""), "initial plugin state unknown"),
                 (subprocess.CompletedProcess([], 0, "Warning: stdout noise\n[]", ""), "not valid JSON"),
                 (subprocess.CompletedProcess([], 1, "[]", "permission denied"), "initial plugin state failed: []\npermission denied"),
                 (subprocess.CompletedProcess([], 0, " " * self.mod.MAX_WP_STDOUT_CHARS + "[]", ""), "stdout exceeds the supported limit"),
@@ -263,6 +265,17 @@ class WordPressArtifactTests(unittest.TestCase):
             fake_wp = base / "wp"
             fake_wp.write_text("fake", encoding="utf-8")
 
+            # Identical ZIP, rebuilt same version and downgrade cannot prove an upgrade.
+            (new_source / "note.txt").write_text("rebuild", encoding="utf-8")
+            rebuild = base / "rebuilt.zip"
+            self.mod.package_artifact(new_source, rebuild, slug="demo-plugin")
+            with mock.patch.object(self.mod, "run_wp") as command:
+                for prior in (new_zip, rebuild):
+                    with self.assertRaisesRegex(ValueError, "distinct older"):
+                        self.mod.runtime_check(new_zip, wordpress_root, previous_artifact=prior)
+                with self.assertRaisesRegex(ValueError, "distinct older"):
+                    self.mod.runtime_check(old_zip, wordpress_root, previous_artifact=new_zip)
+                command.assert_not_called()
             state = {"version": ""}
             initial_plugins = [{"name": "demo-plugin", "status": "inactive"}] + [
                 {"name": f"other-plugin-{i}", "status": "active", "version": "1.0.0"} for i in range(100)
@@ -308,6 +321,7 @@ class WordPressArtifactTests(unittest.TestCase):
                 )
 
             self.assertTrue(result["upgrade_checked"])
+            self.assertEqual(result["install_kind"], "upgrade")
             self.assertTrue(result["plugin_present_before"])
             self.assertEqual(json.loads(result["steps"][0]["stdout"]), initial_plugins)
             self.assertIn("PHP Warning", result["steps"][0]["stderr"])
@@ -322,6 +336,12 @@ class WordPressArtifactTests(unittest.TestCase):
             flattened = [item for command in commands for item in command]
             self.assertIn(str(old_zip.resolve()), flattened)
             self.assertIn(str(new_zip.resolve()), flattened)
+            for listing, expected in (([], "plugin-absent"), ([{"name": "demo-plugin", "version": "1.1.0"}], "reinstall")):
+                initial_stdout = json.dumps(listing)
+                with mock.patch.object(self.mod.subprocess, "run", side_effect=fake_run):
+                    install = self.mod.runtime_check(new_zip, wordpress_root, str(fake_wp))
+                self.assertEqual(install["install_kind"], expected)
+                self.assertFalse(install["upgrade_checked"])
 
     def test_uninstall_requires_explicit_disposable_environment(self):
         with tempfile.TemporaryDirectory() as td:

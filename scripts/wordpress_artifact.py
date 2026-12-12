@@ -394,6 +394,17 @@ def plugin_version(
     return value, step
 
 
+def upgrade_version(value: str) -> tuple:
+    """Conservative order for numeric releases and common pre-release labels."""
+    match = re.fullmatch(r"([0-9]+(?:\.[0-9]+)*)(?:[.-]?(dev|alpha|beta|rc)[.-]?([0-9]+)?)?", value.lower())
+    if not match:
+        raise ValueError("cannot establish upgrade order for this version format; verify the transition separately")
+    numbers = [int(n) for n in match[1].split(".")]
+    while len(numbers) > 1 and not numbers[-1]:
+        numbers.pop()
+    return tuple(numbers), ("dev", "alpha", "beta", "rc", None).index(match[2]), int(match[3] or 0)
+
+
 def runtime_check(
     artifact: Path,
     wordpress_root: Path,
@@ -419,6 +430,9 @@ def runtime_check(
             raise ValueError("; ".join(previous["failures"]))
         if previous["slug"] != current["slug"]:
             raise ValueError("previous and current artifacts have different slugs")
+        if (previous["artifact_sha256"] == current["artifact_sha256"]
+                or upgrade_version(previous["version"]) >= upgrade_version(current["version"])):
+            raise ValueError("upgrade requires a distinct older release; omit --previous-artifact for a reinstall")
 
     if exercise_uninstall and not disposable_environment:
         raise ValueError(
@@ -436,7 +450,13 @@ def runtime_check(
         raise RuntimeError("initial plugin state is not valid JSON") from exc
     if not isinstance(installed_plugins, list) or not all(isinstance(item, dict) for item in installed_plugins):
         raise RuntimeError("initial plugin state must be a plugin array")
-    plugin_present_before = any(item.get("name") == slug for item in installed_plugins)
+    if any(not isinstance(item.get("name"), str) or not item["name"].strip() for item in installed_plugins):
+        raise RuntimeError("initial plugin state unknown: every plugin needs a name")
+    matches = [item for item in installed_plugins if item["name"].strip() == slug]
+    if len(matches) > 1:
+        raise RuntimeError("initial plugin state unknown: duplicate plugin name")
+    plugin_present_before = bool(matches)
+    initial_version = matches[0].get("version") if matches else None
     steps.append(initial)
 
     if previous_artifact and previous:
@@ -530,6 +550,8 @@ def runtime_check(
         ),
         "previous_version": previous["version"] if previous else None,
         "installed_version": installed,
+        "install_kind": ("upgrade" if previous else "plugin-absent" if not plugin_present_before
+                         else "reinstall" if initial_version == installed else "existing-installation"),
         "fresh_install_checked": False,
         "fresh_plugin_install_checked": previous is None and not plugin_present_before,
         "plugin_present_before": plugin_present_before,

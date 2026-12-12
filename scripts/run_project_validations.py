@@ -45,11 +45,31 @@ def run_json(cmd: list[str], cwd: Path) -> tuple[int, dict]:
     return p.returncode, json.loads(p.stdout)
 
 
+def check_fixture(source: Path) -> None:
+    """Check the small text fixtures once without installing or running their code."""
+    for path in source.rglob("*"):
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8")
+        if text.rstrip().endswith("\\n"):
+            raise ValueError(f"{path}: literal escaped line ending")
+        if path.suffix == ".py":
+            compile(text, str(path), "exec")
+        elif path.suffix == ".json":
+            json.loads(text)
+        elif path.name == "Dockerfile":
+            instructions = {line.split()[0] for line in text.splitlines() if line.strip()}
+            if not {"FROM", "WORKDIR", "COPY"} <= instructions:
+                raise ValueError(f"{path}: expected separate fixture instructions")
+
+
 def main() -> int:
     risk = load("risk_classifier.py")
     data = json.loads(CASES.read_text(encoding="utf-8"))
     failures: list[str] = []
     rows: list[dict[str, object]] = []
+    for name in sorted({case["fixture"] for case in data["cases"]}):
+        check_fixture(FIXTURES / name)
 
     for case in data["cases"]:
         with tempfile.TemporaryDirectory(prefix=f"vibe-{case['id']}-") as td:
@@ -60,7 +80,7 @@ def main() -> int:
 
             result = risk.classify(case["task"], case.get("paths", []))
             tier_ok = result["tier"] == case["expected_tier"]
-            approval_ok = bool(result["approval_required"]) == bool(case["approval_required"])
+            approval_ok = type(case["approval_required"]) is bool and result["approval_required"] is case["approval_required"]
 
             bootstrap_cmd = [
                 sys.executable, str(ROOT / "scripts" / "bootstrap_project.py"),
@@ -69,7 +89,7 @@ def main() -> int:
                 "--objective", case["objective"],
                 "--dry-run", "--json",
             ]
-            _, bootstrap = run_json(bootstrap_cmd, root)
+            bootstrap_rc, bootstrap = run_json(bootstrap_cmd, root)
 
             gate_cmd = [
                 sys.executable, str(ROOT / "scripts" / "integration_guard.py"),
@@ -88,7 +108,8 @@ def main() -> int:
             checks = {
                 "tier": tier_ok,
                 "approval": approval_ok,
-                "bootstrap_profile": bootstrap["profile"] == case["bootstrap_profile"],
+                "fixture_paths": all((root / p).is_file() for p in case["paths"]),
+                "bootstrap_profile": bootstrap_rc == 0 and bootstrap.get("profile") == case["bootstrap_profile"],
                 "integration_status": gate_status_ok,
                 "integration_exit": gate_rc_ok,
                 "read_only": read_only_ok,

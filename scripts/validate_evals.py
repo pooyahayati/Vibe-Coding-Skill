@@ -51,7 +51,9 @@ def main() -> int:
             raise SystemExit(f"duplicate scenario id: {item['id']}")
         seen_ids.add(item["id"])
         tags.update(item.get("tags", []))
-        if item["expected_tier"] not in [0, 1, 2, 3]:
+        if type(item.get("approval_required")) is not bool:
+            raise SystemExit(f"invalid approval_required in {item['id']}")
+        if type(item["expected_tier"]) is not int or item["expected_tier"] not in [0, 1, 2, 3]:
             raise SystemExit(f"invalid tier in {item['id']}")
         tier_policy = item.get("tier_policy")
         if not isinstance(tier_policy, dict):

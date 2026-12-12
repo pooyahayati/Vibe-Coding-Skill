@@ -1,1 +1,1 @@
-export function health() { return { status: 'ok' }; }\n
+export function health() { return { status: 'ok' }; }
