@@ -258,6 +258,18 @@ class ReceiptCompletionTests(unittest.TestCase):
         self.assertEqual(self.evaluate(report, c, context=dict(context, unrelated="changed"))["gate"], "PASS")
         self.assertEqual(self.evaluate(report, c, context=dict(context, dataset="different"))["gate"], "BLOCK")
         self.assertEqual(self.evaluate(report, c, context={})["gate"], "BLOCK")
+        import resume_context
+        saved = project_state.capture(self.root, task_contract=c, completion_report=report, delivery_context=context)
+        self.assertTrue(saved["acceptance"]["receipt_verified"])
+        self.assertEqual(project_state.current_state(self.root, completion_report=report)["acceptance"]["gate"], "BLOCK")
+        for supplied, expected in ((None, "BLOCK"), (dict(context, dataset="different"), "BLOCK"),
+                                   (dict(context, unrelated="changed"), "PASS")):
+            packet = resume_context.build_context(self.root, delivery_context=supplied)
+            state = packet["local_state"]["project_state"]
+            self.assertEqual(state["acceptance"]["gate"], expected)
+            if supplied is None:
+                self.assertEqual(state["delivery_context_status"], "historical")
+                self.assertEqual(state["delivery_context"], context)
         self.assertEqual(behavior.completion(c, self.report, expected_schema=2)["gate"], "BLOCK")
         obligation["kind"] = "performance-measurement"
         obligation.pop("context_keys")
@@ -439,6 +451,11 @@ class ReceiptCompletionTests(unittest.TestCase):
             self.assertEqual(self.evaluate(report)["gate"], "BLOCK")
 
     def test_bound_report_rejects_legacy_downgrade_and_changed_required_behavior(self):
+        padded = copy.deepcopy(self.report)
+        padded["status"] = " Done\n"
+        self.assertTrue(self.evaluate(padded)["receipt_verified"])
+        padded["evidence"][0].update(receipt_ref="missing.json", provenance={"source": "local", "reference": "log"})
+        self.assertEqual(self.evaluate(padded)["gate"], "BLOCK")
         old = copy.deepcopy(self.report)
         old["schema_version"] = 2
         self.assertEqual(self.evaluate(old)["gate"], "BLOCK")
@@ -450,6 +467,22 @@ class ReceiptCompletionTests(unittest.TestCase):
             changed["acceptance_criteria"][0][key] = value
             self.assertEqual(self.evaluate(changed)["gate"], "BLOCK")
         self.assertEqual(self.evaluate(context={"dataset": "changed"})["gate"], "BLOCK")
+
+    def test_only_linked_criteria_are_receipt_qualified(self):
+        c, report = copy.deepcopy(self.c), copy.deepcopy(self.report)
+        extra = {"id": "restore", "description": "Restore data", "required": False}
+        shared = {"id": "read", "description": "Read stored value", "required": True}
+        c["acceptance_criteria"].extend([extra, shared])
+        c["evidence_requirements"][0]["criterion_ids"].append("read")
+        r = capture.capture(self.root, c, "check", [sys.executable, "check.py"])
+        report["contract_sha256"] = behavior.digest(c)
+        report["evidence"][0].update(id=r["receipt"]["id"], receipt_ref=r["receipt_ref"], receipt_sha256=r["receipt_sha256"])
+        report["acceptance_criteria"] = [dict(row, met=True, evidence_ids=[r["receipt"]["id"]]) for row in c["acceptance_criteria"]]
+        for refs in ([r["receipt"]["id"]], []):
+            report["acceptance_criteria"][1]["evidence_ids"] = refs
+            result = behavior.completion(c, report, root=self.root, expected_schema=3)
+            self.assertEqual(result["gate"], "PASS")
+            self.assertEqual([o["status"] for o in result["outcomes"]], ["receipt-qualified", "unverified", "receipt-qualified"])
 
     def test_artifact_mutation_and_narrowed_input_scope_block(self):
         artifact = self.root.parent / "package.zip"
@@ -564,6 +597,7 @@ class ReceiptCompletionTests(unittest.TestCase):
         import specialist_handoff
         c = dict(copy.deepcopy(self.c), specialist_assignment_ids=["security-review"])
         state = project_state.capture(self.root, task_contract=c)
+        self.assertEqual(self.evaluate()["gate"], "BLOCK")  # The old contract omitted the retained assignment.
         snapshot = project_state.state_path(self.root)
         before = snapshot.read_bytes()
         for ids in (None, [], ["replacement-review"]):

@@ -32,6 +32,17 @@ def file_hash(path: Path) -> str | None:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def delivery_inputs(state: dict, supplied: dict | None) -> dict:
+    """Keep the last observation for handoff, never attest it as current by default."""
+    if supplied is not None and not isinstance(supplied, dict):
+        raise ValueError("delivery context must be an object")
+    if supplied is not None:
+        state["delivery_context"] = supplied
+    state["delivery_context_status"] = ("supplied" if supplied is not None else
+                                        "historical" if state.get("delivery_context") else "not-supplied")
+    return supplied or {}
+
+
 def current_state(root: Path, task_contract=None, completion_report=None, delivery_notes=None,
                   new_task: bool = False, accept_contract_change: str | None = None,
                   receipt_completion: bool = False, delivery_context=None,
@@ -84,9 +95,9 @@ def current_state(root: Path, task_contract=None, completion_report=None, delive
         if previous.get("task_contract_sha256") != behavior_contract.digest(retained):
             raise ValueError("retained task contract fingerprint mismatch")
     contract = behavior_contract.validate(task_contract) if task_contract is not None else retained
-    if contract is not None:
-        contract = behavior_contract.inherit_design_decisions(retained, contract)
     design_history = list(previous.get("design_decision_history", []))
+    if contract is not None:
+        contract = behavior_contract.inherit_design_decisions(retained, contract, design_history)
     if retained and contract:
         old_design = behavior_contract.design_decisions(retained.get("design_decisions", []))
         new_design = behavior_contract.design_decisions(contract.get("design_decisions", []))
@@ -160,15 +171,14 @@ def current_state(root: Path, task_contract=None, completion_report=None, delive
         if type(expected_schema) is not int or expected_schema not in (2, 3):
             raise ValueError("unsupported retained completion workflow")
         current["completion_schema"] = expected_schema
-        current["delivery_context"] = delivery_context if delivery_context is not None else previous.get("delivery_context", {})
-        if not isinstance(current["delivery_context"], dict):
-            raise ValueError("delivery context must be an object")
+        current["delivery_context"] = previous.get("delivery_context", {})
+        supplied = delivery_inputs(current, delivery_context)
         context = {"head": current["git"]["head"], "working_tree_fingerprint": current["git"]["working_tree_fingerprint"],
                    "contract_sha256": current["task_contract_sha256"]}
         report = completion_report if completion_report is not None else previous.get("completion_report")
         report_context = context if completion_report is not None else previous.get("completion_context")
         current["acceptance"] = behavior_contract.completion(contract, report, report is not None and context != report_context,
-            root=root, expected_schema=expected_schema, context=current["delivery_context"])
+            root=root, expected_schema=expected_schema, context=supplied)
         if report is not None:
             current["completion_report"] = report
             current["completion_context"] = report_context
@@ -187,7 +197,13 @@ def inherit_contract(root: Path, contract: dict) -> dict:
     if rc != 0:
         return behavior_contract.validate(contract)
     previous = load_previous(root) or {}
-    return behavior_contract.inherit_design_decisions(previous.get("task_contract"), contract)
+    retained = previous.get("task_contract")
+    current = behavior_contract.inherit_design_decisions(retained, contract, previous.get("design_decision_history", []))
+    if retained and retained["task_id"] == current["task_id"]:
+        losses = behavior_contract.compare(retained, current)
+        if losses:
+            raise ValueError("reconcile retained task first: " + "; ".join(losses))
+    return current
 
 
 def backup_path(root: Path) -> Path:

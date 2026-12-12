@@ -4,6 +4,36 @@ Package numbers belong to the permanent [repository roadmap register](ROADMAP.md
 
 [ROADMAP.md](ROADMAP.md) tracks progress. This index defines package scope and acceptance and retains earlier specifications.
 
+<a id="r44"></a>
+
+## R44 — Retained risk, assignments and scope
+
+Carry the higher risk tier, material facts and active formal routes into the independently retained contract. Reject weaker copies and incomplete handoffs. Check behavioral instruction changes, structured path changes and both sides of renames. Ordinary documentation, guidance-only routes and malformed input must not create spurious approvals.
+
+<a id="r45"></a>
+
+## R45 — Receipt and scan outcomes
+
+Apply the same checks to every accepted spelling of Done. Require each claimed verified outcome to link to a receipt that covers it. Reuse shared evidence where applicable. A Trivy warning must remain distinguishable from a clean scan and a blocking result through the command exit code.
+
+<a id="r46"></a>
+
+## R46 — Design history and delivery context
+
+Reject recycled owner authority for changed decisions even after an intermediate proposal or task transition. Recheck context-dependent evidence against independently supplied current inputs at capture, handoff and resume. Preserve historical observations and unrelated evidence.
+
+<a id="r47"></a>
+
+## R47 — WordPress installation claims
+
+Check the initial plugin inventory before mutation. Exercise the exact packaged artifacts and distinguish absence, reinstall and an upgrade from a distinct, older version. Reject ambiguous inventory, identical builds, equal versions and downgrades before installation. Keep site freshness and data preservation separate.
+
+<a id="r48"></a>
+
+## R48 — Evaluation fidelity
+
+Exercise both missing and unnecessary approval decisions in the existing risk and project scenarios. Reject damaged fixture text, invalid Python or JSON, missing case paths and unsuccessful bootstrap probes. Keep checks local and deterministic without requiring a model or installing fixture dependencies.
+
 <a id="r42"></a>
 
 ## R42: Project README defaults and owner preferences

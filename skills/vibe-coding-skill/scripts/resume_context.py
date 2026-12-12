@@ -70,7 +70,7 @@ def load_local_json(root: Path, name: str) -> tuple[dict[str, Any] | None, str |
         return None, f"{name} is unreadable: {exc}"
 
 
-def build_context(root: Path, max_bytes_per_doc: int = 16000) -> dict[str, Any]:
+def build_context(root: Path, max_bytes_per_doc: int = 16000, *, delivery_context=None) -> dict[str, Any]:
     root = root.resolve()
     local_workspace.ensure_git_repo(root)
 
@@ -122,10 +122,13 @@ def build_context(root: Path, max_bytes_per_doc: int = 16000) -> dict[str, Any]:
             expected_schema = project_state.get("completion_schema", 2)
             if type(expected_schema) is not int or expected_schema not in (2, 3):
                 raise ValueError("unsupported retained completion workflow")
+            supplied = retained_state.delivery_inputs(project_state, delivery_context)
             project_state["acceptance"] = behavior_contract.completion(
                 contract, project_state.get("completion_report"),
                 project_state.get("completion_report") is not None and current_context != project_state.get("completion_context"),
-                root=root, expected_schema=expected_schema, context=project_state.get("delivery_context", {}))
+                root=root, expected_schema=expected_schema, context=supplied)
+            if project_state["delivery_context_status"] == "historical" and project_state["acceptance"]["gate"] == "BLOCK":
+                warnings.append("previous environment/dataset is historical; provide current --delivery-context for dependent evidence")
         except ValueError as exc:
             raise RuntimeError("retained task contract needs repair: " + str(exc)) from exc
     if graph.get("stale"):
@@ -233,16 +236,20 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=".")
     ap.add_argument("--max-bytes-per-doc", type=int, default=16000)
+    ap.add_argument("--delivery-context", help="current, independently observed runtime/dataset JSON object")
     ap.add_argument("--write-local", action="store_true")
     ap.add_argument("--json", action="store_true")
     ns = ap.parse_args()
     root = Path(ns.root).resolve()
 
     try:
-        context = build_context(root, ns.max_bytes_per_doc)
+        supplied = json.loads(ns.delivery_context) if ns.delivery_context is not None else None
+        if ns.delivery_context is not None and not isinstance(supplied, dict):
+            raise ValueError("delivery context must be an object")
+        context = build_context(root, ns.max_bytes_per_doc, delivery_context=supplied)
         if ns.write_local:
             context["written"] = write_local(root, context)
-    except (RuntimeError, project_documents.DocumentLayoutError) as exc:
+    except (RuntimeError, ValueError) as exc:
         if ns.json:
             print(json.dumps({"readiness": "BLOCK", "error": str(exc)}, indent=2))
         else:

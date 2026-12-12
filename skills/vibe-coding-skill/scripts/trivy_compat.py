@@ -273,7 +273,9 @@ def main() -> int:
             ns.release_target, ns.output, target_type=ns.target_type,
             scanners=ns.scanners, version=ns.version, timeout=ns.timeout)
         print(json.dumps(result, indent=2) if ns.json else f"Trivy release gate: {result['gate']}")
-        return 2 if result["gate"] == "BLOCK" else 0
+        # A collected process exit of zero is qualifying evidence. Preserve a
+        # reviewable warning without letting it become an automatic scan pass.
+        return {"PASS": 0, "WARN": 1}.get(result["gate"], 2)
 
     cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
     current = cfg["trivy"].get("last_known_good")

@@ -50,6 +50,10 @@ def validate_assignment(value, contract):
             "criterion_ids", "scope", "settled_decisions", "protected_invariants", "authorized_actions", "evidence_requirement_ids", "platform"}
     fields(value, base | {"shared_contracts", "input_excludes", "completion_binding", "design_decision_ids"}, base)
     identity(value, "vibe-specialist-assignment")
+    if value["assignment_id"].startswith("vibe-route/"):
+        require(value["assignment_id"] == behavior.routed_assignment_id(value["specialist_id"], value["stage"])
+                and value["assignment_id"] in contract.get("specialist_assignment_ids", []),
+                "routed assignment must match its retained specialist and stage")
     require(value["task_id"] == contract["task_id"] and value["contract_sha256"] == behavior.digest(contract), "assignment changed retained task contract")
     entry = next((e for e in manager.registry()["specialists"] if e["id"] == value["specialist_id"]), None)
     require(entry is not None and value["stage"] in entry["stages"], "specialist is not active in assigned stage")

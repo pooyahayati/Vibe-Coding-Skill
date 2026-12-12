@@ -157,18 +157,21 @@ python scripts/execution_plan.py validate plan.json --json
 python scripts/execution_plan.py drift plan.json change.json --json
 ```
 
-Material changes to scope, architecture, data semantics, public API, security posture, or significant recurring cost require re-planning/approval.
+Material changes to scope, architecture, data semantics, public API, security posture or significant recurring cost require re-planning/approval. Supply `changed_paths` as strings or `{path, action}` entries for add, modify, delete or rename. A rename also requires `previous_path`. Both paths count. Correct malformed or unknown inputs before proceeding. Invalid input alone requires no owner approval.
 
 ### Retained behavior in a plan (B2)
 
-When a structured task contract is useful, reuse the accepted `vibe-task-contract` version-1 record described in [shared contracts](shared-improvement-contracts.md). Keep its snapshot outside product source control. No extra JSON document is required for a tiny task that already has a clear inline criterion.
+When a structured task contract is useful, reuse the accepted `vibe-task-contract` version-1 or version-2 record described in [shared contracts](shared-improvement-contracts.md). Keep its snapshot outside product source control. No extra JSON document is required for a tiny task that already has a clear inline criterion.
 
 ```bash
 python scripts/execution_plan.py draft --root <project> --task-contract <accepted-contract.json> --json
-python scripts/execution_plan.py validate <plan.json> --task-contract <accepted-contract.json> --json
+# Retain the effective task_contract from the draft and bind any required assignments.
+python scripts/execution_plan.py validate <plan.json> --task-contract <effective-contract.json> --json
 ```
 
-The draft derives the objective/scope from the contract, preserves its full criteria/behavior and fingerprint, and links workstreams to criterion/evidence-requirement IDs. Refine those links when splitting work: every required outcome and its obligation must remain owned. Out-of-scope draft paths and missing/unknown required links are errors. The effective `planning_basis.risk_tier` and `risk_policy` retain the higher of the accepted risk floor and router classification; the context plan remains the classification snapshot. A retained Tier 2/3 floor requires planning even when task wording sounds tiny.
+The draft links workstreams to the retained criteria and evidence requirements. Each required outcome and obligation must have an owner inside the accepted scope. The draft's `task_contract` includes supplied risk facts and the higher of the accepted and classified tiers. Tier 2/3 still requires planning. Keep the routing snapshot, policy and effective floor consistent.
+
+If planning raises risk or introduces an active formal assignment, retain the effective contract independently via `project_state.py capture --task-contract` before binding assignments or collecting evidence. Use the same contract for subsequent stages. Bind required assignments with `--specialist-assignment` and their current contract digest. The stage-specific default ID is `vibe-route/<stage>/<specialist>`. An existing retained ID with a matching assignment also works. A draft grants no authority to start an agent. Preparation and guidance alone create no assignment.
 
 Validate reused/edited plans against the independently retained contract to detect removed/rewritten required outcomes, protected behavior, evidence obligations or binding. `task_contract_checked` and `acceptance_baseline_checked` distinguish binding validation from legacy unbound reading. A hash alone does not protect an agent-editable baseline or authenticate approval; caller/host writer controls remain necessary. Legacy plan version 1 remains supported without a contract; that route does not establish retained-behavior validation. Receipt verification remains E1/E2 work.
 

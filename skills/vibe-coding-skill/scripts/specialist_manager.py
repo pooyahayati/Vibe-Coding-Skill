@@ -162,8 +162,10 @@ def select_specialists(task: str, paths: list[str] | None = None,
                   and not classifier.structured_fact_signals(risk_facts)
                   and risk["tier"] <= 1 and not unresolved
                   and risk.get("scope_assessment", {}).get("status") != "unresolved")
-    # Documentation edits do not change the discussed runtime boundary.
+    # Behavioral instructions can themselves be the affected domain.
     documents_only = bool(paths) and all(Path(path).suffix.casefold() in {".md", ".markdown", ".txt", ".rst", ".adoc"} for path in paths)
+    behavioral_document = documents_only and (risk.get("scope_assessment", {}).get("effect") == "behavioral"
+        or (not reviewed and any(Path(p).name.casefold() in {"skill.md", "agents.md"} for p in paths)))
     selected = []
     for entry in entries.values():
         activation = entry["activation"]
@@ -172,9 +174,12 @@ def select_specialists(task: str, paths: list[str] | None = None,
             reasons.append("explicit specialist selection")
         if concerns & set(activation["concerns"]):
             reasons.append("structured domain concern")
-        if not documents_only:
-            signal_text = domain_task_text(task, activation["terms"])
-            if any(re.search(r"(?<!\w)" + re.escape(term.casefold()) + r"(?!\w)", signal_text) for term in activation["terms"]):
+        if not documents_only or behavioral_document:
+            terms = activation["terms"]
+            if behavioral_document and entry["id"] == "security-and-hardening":
+                terms = [*terms, "security"]
+            signal_text = domain_task_text(task, terms)
+            if any(re.search(r"(?<!\w)" + re.escape(term.casefold()) + r"(?!\w)", signal_text) for term in terms):
                 reasons.append("task domain signal; confirm affected boundary")
             if any(Path(path).suffix.casefold() in activation["extensions"] for path in paths):
                 reasons.append("affected domain surface")

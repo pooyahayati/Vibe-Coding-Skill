@@ -117,7 +117,7 @@ def evaluate_completion(report, contract, root, receipt_root, context, declared_
         rc, commit = capture.local_workspace.run_git(root, "rev-parse", "HEAD")
         if report.get("commit"):
             require(rc == 0 and report["commit"] == commit, "report target commit differs from intended delivery HEAD")
-        if str(report.get("status", "")).lower() != "done":
+        if behavior._gate.normalized_status(report) != "done":
             provisional = copy.deepcopy(report)
             provisional["schema_version"] = 2
             result = declared_gate(provisional)
@@ -140,7 +140,6 @@ def evaluate_completion(report, contract, root, receipt_root, context, declared_
         derived["schema_version"] = 2
         derived["evidence"] = []
         coverage = set()
-        qualified_ids = set()
         receipt_links = {}
         for item in evidence:
             require(isinstance(item, dict), "invalid evidence entry")
@@ -152,7 +151,6 @@ def evaluate_completion(report, contract, root, receipt_root, context, declared_
                 verified = validate(receipt, entry, contract, obligation, root, context)
                 if verified["qualified"]:
                     coverage.add(obligation["id"])
-                    qualified_ids.add(entry["id"])
                     receipt_links[entry["id"]] = receipt["criterion_ids"]
                     entry["provenance"] = verified["provenance"]
                 else:
@@ -169,10 +167,17 @@ def evaluate_completion(report, contract, root, receipt_root, context, declared_
         for obligation in obligations.values():
             if obligation["required"] and obligation["id"] not in coverage:
                 failures.append("required obligation lacks a qualifying receipt: " + obligation["id"])
-        for row in criteria:
-            if isinstance(row, dict) and row.get("required") is True:
-                require(any(e in qualified_ids and row["id"] in receipt_links[e] for e in row.get("evidence_ids", [])), "criterion lacks linked qualifying receipt: " + str(row.get("id")))
-        result = declared_gate(derived, contract["acceptance_criteria"])
+        qualified = {}
+        for expected in contract["acceptance_criteria"]:
+            key = expected["id"]
+            row = current.get(key, {})
+            linked = [eid for eid in row.get("evidence_ids") or [] if key in receipt_links.get(eid, [])]
+            if expected["required"]:
+                require(linked, "criterion lacks linked qualifying receipt: " + key)
+            if linked and row.get("met") and all(row.get(k) == v for k, v in expected.items()):
+                qualified[key] = linked
+        result = declared_gate(derived, contract["acceptance_criteria"], receipt_bound=True)
+        result["qualified_criterion_evidence"] = qualified
         if "verification_baseline" in contract:
             import change_budget
             integrity = change_budget.verification_changes(root, contract["verification_baseline"])
@@ -190,7 +195,7 @@ def evaluate_completion(report, contract, root, receipt_root, context, declared_
         result = {"gate": "BLOCK", "failures": [str(exc)], "warnings": []}
     result.update({"schema_version": 3, "verification_policy": behavior._gate.VERIFICATION_POLICY,
                    "completion_scope": "retained-task-contract", "receipt_resolution": resolved, "task_contract_checked": True,
-                   "receipt_verified": not result["failures"] and str(report.get("status", "")).lower() == "done"})
+                   "receipt_verified": not result["failures"]})
     result["gate"] = "BLOCK" if result["failures"] else ("WARN" if result["warnings"] else "PASS")
     return result
 

@@ -1,1 +1,4 @@
-from app import health\n\ndef test_health():\n    assert health()["status"] == "ok"\n
+from app import health
+
+def test_health():
+    assert health()["status"] == "ok"

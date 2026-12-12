@@ -183,6 +183,7 @@ def validate_evidence_shape(evidence: Any) -> tuple[list[str], list[str]]:
 def acceptance_criteria_failures(
     criteria: Any,
     evidence_ids: set[str],
+    *, receipt_bound: bool = False,
 ) -> list[str]:
     if not isinstance(criteria, list):
         return ["acceptance_criteria must be an array"]
@@ -224,6 +225,8 @@ def acceptance_criteria_failures(
             )
 
         linked = item.get("evidence_ids")
+        if receipt_bound and item.get("required") is False and (linked is None or linked == []):
+            continue
         if not isinstance(linked, list) or not linked or not all(
             isinstance(value, str) and value.strip() for value in linked
         ):
@@ -240,11 +243,16 @@ def acceptance_criteria_failures(
     return failures
 
 
+def normalized_status(report: dict) -> str:
+    return str(report.get("status") or "").strip().lower()
+
+
 def evaluate_declared(
     report: dict[str, Any],
     acceptance_baseline: list[dict[str, Any]] | None = None,
+    *, receipt_bound: bool = False,
 ) -> dict[str, Any]:
-    status = str(report.get("status") or "").strip().lower()
+    status = normalized_status(report)
     raw_criteria = report.get("acceptance_criteria")
     raw_evidence = report.get("evidence")
     raw_blockers = report.get("blockers")
@@ -280,7 +288,7 @@ def evaluate_declared(
             if isinstance(item, dict) and str(item.get("id") or "").strip()
         }
         failures.extend(
-            acceptance_criteria_failures(raw_criteria, set(evidence_by_id))
+            acceptance_criteria_failures(raw_criteria, set(evidence_by_id), receipt_bound=receipt_bound)
         )
         if acceptance_baseline is not None:
             if not isinstance(acceptance_baseline, list) or not acceptance_baseline:
@@ -419,7 +427,7 @@ def evaluate(report, acceptance_baseline=None, *, task_contract=None, root=None,
     if task_contract is not None:
         import receipt_validation
         result = receipt_validation.evaluate_completion(report, task_contract, root, receipt_root, context, evaluate_declared)
-        if str(report.get("status", "")).lower() == "done":
+        if normalized_status(report) == "done":
             import behavior_contract
             try:
                 design = behavior_contract.design_completion(task_contract, root)
@@ -430,7 +438,7 @@ def evaluate(report, acceptance_baseline=None, *, task_contract=None, root=None,
                 design["rollout_design_ready"] = bool(result.get("receipt_verified") and not result["failures"]
                                                        and design["state"] in {"approved", "delegated"})
             except (ValueError, OSError, TypeError, RuntimeError) as exc:
-                result["failures"].append("invalid retained design delivery: " + str(exc))
+                result["failures"].append("invalid retained delivery: " + str(exc))
             if result["failures"]:
                 result.update(gate="BLOCK", receipt_verified=False)
         return result
@@ -450,7 +458,7 @@ def main() -> int:
     ap.add_argument("report_json")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--acceptance-baseline", help="independently retained approved criteria JSON array")
-    ap.add_argument("--task-contract", help="retained version-1 contract; requires schema-3 receipts")
+    ap.add_argument("--task-contract", help="retained version-1 or version-2 contract; requires schema-3 receipts")
     ap.add_argument("--root", help="actual intended delivery project root")
     ap.add_argument("--context", help="independently supplied relevant delivery runtime/dataset JSON")
     ns = ap.parse_args()

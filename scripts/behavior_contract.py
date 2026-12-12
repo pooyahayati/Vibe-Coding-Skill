@@ -91,7 +91,12 @@ def design_decisions(value: Any) -> dict[str, dict]:
     return result
 
 
-def design_changes(baseline: dict, current: dict) -> list[str]:
+def same_design_choice(old: dict, new: dict) -> bool:
+    return (all(new[k] == old[k] for k in ("kind", "description", "basis"))
+            and set(new["scope"]) == set(old["scope"]))
+
+
+def design_changes(baseline: dict, current: dict, history=()) -> list[str]:
     """Keep known choices and prevent reuse of authority for a different choice."""
     before = design_decisions(baseline.get("design_decisions", []))
     after = design_decisions(current.get("design_decisions", []))
@@ -103,16 +108,20 @@ def design_changes(baseline: dict, current: dict) -> list[str]:
             continue
         if new["kind"] != old["kind"]:
             failures.append("design decision kind changed: " + key)
-        same_choice = all(new[k] == old[k] for k in ("description", "basis")) and set(new["scope"]) == set(old["scope"])
-        if old["authority"] and new["authority"] and (not same_choice or old["status"] != new["status"]):
-            if new["authority"]["reference"] == old["authority"]["reference"]:
-                failures.append("changed design cannot reuse previous owner authority: " + key)
-        if old["status"] in {"approved", "delegated"} and new["status"] in {"proposed", "unknown"} and same_choice:
+        if old["authority"] and not new["authority"] and same_design_choice(old, new):
             failures.append("unchanged settled design cannot silently lose authority: " + key)
+    # A proposed intermediate revision has no authority of its own. Still
+    # compare the new grant with earlier uses for this particular decision.
+    for old in [*before.values(), *(record["decision"] for record in history)]:
+        new = after.get(old["id"])
+        if (new and old["authority"] and new["authority"]
+                and old["authority"]["reference"].strip() == new["authority"]["reference"].strip()
+                and (old["status"] != new["status"] or not same_design_choice(old, new))):
+            failures.append("changed design cannot reuse previous owner authority: " + old["id"])
     return failures
 
 
-def inherit_design_decisions(baseline: dict | None, current: dict) -> dict:
+def inherit_design_decisions(baseline: dict | None, current: dict, history=()) -> dict:
     """Carry project choices into a successor contract; omitted rows are not deletion."""
     result = validate(current)
     if not baseline:
@@ -121,7 +130,7 @@ def inherit_design_decisions(baseline: dict | None, current: dict) -> dict:
     supplied = design_decisions(result.get("design_decisions", []))
     if old:
         result["design_decisions"] = list({**copy.deepcopy(old), **supplied}.values())
-    failures = design_changes(baseline, result)
+    failures = design_changes(baseline, result, history)
     if failures:
         raise ValueError("; ".join(failures))
     return validate(result)
@@ -377,12 +386,22 @@ def reconcile_risk(baseline: dict[str, Any], current: dict[str, Any]) -> None:
         raise ValueError("; ".join(failures))
 
 
+def routed_assignment_id(specialist: str, stage: str) -> str:
+    """Reserve a stable identity for an active formal route before assignment."""
+    return f"vibe-route/{stage}/{specialist}"
+
+
 def plan_failures(plan: dict[str, Any], baseline: dict[str, Any] | None = None) -> list[str]:
     if "task_contract" not in plan:
         return ["retained task contract missing from plan"] if baseline is not None or "task_contract_sha256" in plan else []
     try:
         contract = validate(plan["task_contract"])
         failures = compare(baseline, contract) if baseline is not None else []
+        if baseline is not None and (
+                contract["risk_tier"] > baseline["risk_tier"]
+                or contract.get("risk_facts") != baseline.get("risk_facts")
+                or set(contract.get("specialist_assignment_ids", [])) - set(baseline.get("specialist_assignment_ids", []))):
+            failures.append("retain the effective routed contract before validating the plan")
     except ValueError as exc:
         return [str(exc)]
     if plan.get("task_contract_sha256") != digest(contract):
@@ -392,13 +411,20 @@ def plan_failures(plan: dict[str, Any], baseline: dict[str, Any] | None = None) 
     if plan.get("objective") != contract["objective"]:
         failures.append("plan objective differs from task contract")
     basis = plan.get("planning_basis") or {}
-    routed = (plan.get("context_plan") or {}).get("task", {}).get("risk", {}).get("tier", contract["risk_tier"])
-    if type(basis.get("risk_tier")) is not int or basis["risk_tier"] < contract["risk_tier"]:
-        failures.append("plan lost retained risk floor")
+    risk = (plan.get("context_plan") or {}).get("task", {}).get("risk", {})
+    routed = risk.get("tier", contract["risk_tier"])
+    if (not _gate.valid_risk_tier(routed) or contract["risk_tier"] < routed
+            or contract["risk_tier"] != basis.get("risk_tier")):
+        failures.append("retain the effective plan risk floor in the task contract")
+    if risk.get("structured_facts") and _risk.classify(
+            contract["objective"], contract["scope"], contract.get("risk_facts"))["structured_facts"] != risk["structured_facts"]:
+        failures.append("plan lost routed risk facts")
+    policy = plan.get("risk_policy") or {}
+    if (not _gate.valid_risk_tier(basis.get("risk_tier")) or policy.get("tier") != contract["risk_tier"]
+            or ((risk.get("approval_required") or contract["risk_tier"] == 3) and policy.get("approval_required") is not True)):
+        failures.append("plan lost effective risk policy")
     if contract["risk_tier"] >= 2 and plan.get("execution_plan_required") is not True:
         failures.append("retained high-risk task requires execution plan")
-    if _gate.valid_risk_tier(routed) and (type(basis.get("risk_tier")) is not int or basis["risk_tier"] < routed):
-        failures.append("plan lost classified risk floor")
     ids = {c["id"] for c in contract["acceptance_criteria"]}
     obligations = {e["id"] for e in contract["evidence_requirements"]}
     covered: set[str] = set()
@@ -442,22 +468,25 @@ def completion(contract: dict[str, Any], report: dict[str, Any] | None, stale: b
         rows = {r.get("id"): r for r in (criteria if isinstance(criteria, list) else []) if isinstance(r, dict) and text(r.get("id"))}
         for outcome in outcomes:
             row = rows.get(outcome["id"], {})
+            linked = result.get("qualified_criterion_evidence", {}).get(outcome["id"])
             if row.get("met") is False:
                 outcome["status"] = "unmet"
-            elif result.get("receipt_verified") and row.get("met") is True:
+            elif result.get("receipt_verified") and linked:
                 outcome["status"] = "receipt-qualified"
-                outcome["evidence_ids"] = row.get("evidence_ids", [])
+                outcome["evidence_ids"] = linked
         collected_only = bool(result.get("receipt_resolution")) and all(r.get("qualified") and r.get("origin") == "collected" for r in result["receipt_resolution"])
         return {"gate": result["gate"], "verification_policy": _gate.VERIFICATION_POLICY,
                 "completion_scope": result.get("completion_scope", "retained-task-contract"), "outcomes": outcomes, "failures": result["failures"],
                 "receipt_verified": result.get("receipt_verified", False),
+                "receipt_resolution": result.get("receipt_resolution", []),
                 "execution_verified": result.get("receipt_verified", False) and collected_only,
                 **({"design_acceptance": result["design_acceptance"]} if "design_acceptance" in result else {}),
-                "reason": "receipts resolved against retained obligations and current scoped delivery inputs"}
+                "reason": ("required receipts resolved against retained obligations and scoped delivery inputs"
+                           if result.get("receipt_verified") else "required receipt-backed completion not established")}
     result = _gate.evaluate(report, contract["acceptance_criteria"])
     if related_design_ids(contract, contract["scope"]):
         result["failures"].append("scoped design delivery requires receipt-backed completion; legacy claims cannot accept UI")
-    if type(report.get("schema_version")) is not int or report["schema_version"] != 2 or str(report.get("status") or "").lower() != "done":
+    if type(report.get("schema_version")) is not int or report["schema_version"] != 2 or _gate.normalized_status(report) != "done":
         result["failures"].append("B2 outcome import requires a schema-2 Done report")
     if not _gate.valid_risk_tier(report.get("risk_tier")) or report["risk_tier"] < contract["risk_tier"]:
         result["failures"].append("completion report lowered retained risk floor")
@@ -505,6 +534,8 @@ def handoff_lines(state: dict[str, Any]) -> list[str]:
             lines.append("Risk reclassification: " + state["contract_reconciliation"]["reason"])
         if contract.get("specialist_assignment_ids"):
             lines.append("Required specialist assignments: " + ", ".join(contract["specialist_assignment_ids"]))
+        if state.get("delivery_context_status") == "historical":
+            lines.append("Stored delivery context is historical. Supply current context for dependent checks.")
         for row in state["acceptance"]["outcomes"]:
             lines.append(f"- {row['id']} ({'required' if row['required'] else 'optional'}): {row['description']} — {row['status']}")
             for key, value in (row.get("behavior") or {}).items():

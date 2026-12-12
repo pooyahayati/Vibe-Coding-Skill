@@ -1,1 +1,3 @@
-# Simple Static Site\n\nA one-page static site fixture.\n
+# Simple Static Site
+
+A one-page static site fixture.
