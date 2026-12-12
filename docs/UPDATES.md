@@ -4,6 +4,13 @@ User-facing release summaries; [CHANGELOG.md](CHANGELOG.md) retains technical hi
 
 From `1.0.0`, publication requires no model evaluation/provider key. Recent releases include a verified portable ZIP and checksum; publication does not update local installations. The pre-1.0 entries below describe historical policies, not current release requirements.
 
+## 1.9.2 — More reliable completion and recovery
+
+- Keep risk levels, required specialist reviews and owner design choices intact when plans change or work resumes.
+- Check each outcome against its own evidence. Reuse valid checks and supply the current environment or dataset only where it matters.
+- Distinguish Trivy warnings from a clean scan and WordPress reinstalls from verified upgrades.
+- Catch unnecessary approval requests as well as missing ones in the project scenarios.
+
 ## 1.9.1 — Easier-to-find project documentation
 
 - Start with a short README that helps a new user complete one useful action. Reuse the owner's choices for the header image, author and license.

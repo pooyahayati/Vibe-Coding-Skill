@@ -4,6 +4,10 @@ Technical release history. Entries describe their release; current operating and
 
 ## Unreleased
 
+No pending changes.
+
+## 1.9.2 — Reliable planning, completion and recovery
+
 - Retain planned risk and required specialist assignments, route behavioral instructions and check structured scope changes including renames.
 - Apply completion checks consistently and qualify only outcomes covered by their linked receipts. Trivy release scans exit 1 for warnings, 2 for blocks and 0 for passes.
 - Check design authority against earlier choices. Supply current delivery context for dependent checks when resuming work.

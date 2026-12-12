@@ -6,10 +6,9 @@ Canonical progress tracker. Reviewed on 2026-12-13, Asia/Tehran. All documented 
 
 | State | Position |
 |---|---|
-| Released baseline | [1.9.1](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/tag/v1.9.1) at `9561102ddc56e474b47b0e7117ccb530cc651627` includes R1–R43. |
-| Current phase | [R44–R48](improvement-implementation-plan.md#r44) implemented in source and the portable mirror. See the [register](#roadmap-register) for evidence. |
-| Delivery state | [Integration record](https://github.com/pooyahayati/Vibe-Coding-Skill/pulls?q=is%3Apr+head%3Acodex%2Fr44-r48-workflow-reliability) · [Unreleased changes](CHANGELOG.md#unreleased). |
-| Next action | Verify the integrated revision before preparing the next patch release. |
+| Current phase | [R44–R48](improvement-implementation-plan.md#r44) complete. [PR #119](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/119) merged as `331574ac8e476e56b20e4732ec3d604a2d41901e` after all six workflows passed. |
+| Delivery state | Version [1.9.2](UPDATES.md#192--more-reliable-completion-and-recovery) includes R1–R48. See the [release record](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/tag/v1.9.2) for the published ZIP and checksum. |
+| Next action | No open implementation packages. Keep new work in the [register](#roadmap-register) and track installation separately. |
 | Next unallocated ID | **R49** |
 
 <a id="current-cycle-r40-r41"></a>
@@ -143,11 +142,11 @@ Legacy aliases explain old conversations, PRs and technical references. In parti
 | R41 | None | [Design acceptance bound to UI delivery](improvement-implementation-plan.md#r41) | **Complete** | [PR #116](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/116); released and installed as 1.9.0. |
 | R42 | None | [Project README defaults and owner preferences](improvement-implementation-plan.md#r42) | **Implemented for 1.9.1** | [Product README guidance](../references/project-state-and-traceability.md#project-readme). |
 | R43 | None | [Project document roles and path compatibility](improvement-implementation-plan.md#r43) | **Implemented for 1.9.1** | Extracted package passed mixed-layout bootstrap, routing, handoff, resume and conflict checks. [Document catalog](../references/project-documentation.md). |
-| R44 | None | [Retained risk, assignments and scope](improvement-implementation-plan.md#r44) | **Implemented** | Raised risk and missing assignments block stale contracts. Structured changes and both rename paths are checked. |
-| R45 | None | [Receipt and scan outcomes](improvement-implementation-plan.md#r45) | **Implemented** | Normalized completion status, per-criterion receipt coverage and Trivy exit codes checked. |
-| R46 | None | [Design history and delivery context](improvement-implementation-plan.md#r46) | **Implemented** | Tested intermediate proposals, cross-task history and scoped evidence with and without current inputs. |
-| R47 | None | [WordPress installation claims](improvement-implementation-plan.md#r47) | **Implemented** | Packaged ZIPs and simulated WP-CLI exercised upgrade, reinstall and invalid inventory. |
-| R48 | None | [Evaluation fidelity](improvement-implementation-plan.md#r48) | **Implemented** | 16 risk scenarios and 5 project cases matched their expected outcomes. Both approval directions checked. |
+| R44 | None | [Retained risk, assignments and scope](improvement-implementation-plan.md#r44) | **Complete** | Raised risk and missing assignments block stale contracts. Structured changes and both rename paths are checked. |
+| R45 | None | [Receipt and scan outcomes](improvement-implementation-plan.md#r45) | **Complete** | Normalized completion status, per-criterion receipt coverage and Trivy exit codes checked. |
+| R46 | None | [Design history and delivery context](improvement-implementation-plan.md#r46) | **Complete** | Tested intermediate proposals, cross-task history and scoped evidence with and without current inputs. |
+| R47 | None | [WordPress installation claims](improvement-implementation-plan.md#r47) | **Complete** | Packaged ZIPs and simulated WP-CLI exercised upgrade, reinstall and invalid inventory. |
+| R48 | None | [Evaluation fidelity](improvement-implementation-plan.md#r48) | **Complete** | 16 risk scenarios and 5 project cases matched their expected outcomes. Both approval directions checked. |
 
 ## Numbering policy
 
