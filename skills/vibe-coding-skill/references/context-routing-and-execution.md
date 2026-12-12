@@ -2,7 +2,7 @@
 
 ## Required specialists
 
-The router's `required_specialists` field is offline selection, not installation or execution evidence. The four registered domains are UI/UX, application security, interface contracts, and systematic debugging. Explicit semantic concerns, relevant task signals and affected surfaces select only matching specialists; documentation-only paths suppress runtime text signals unless an explicit concern/selection establishes real domain work. A stage alone never selects specialists.
+The router's `required_specialists` indicates offline selection only. Ordinary documentation suppresses runtime text signals. Unreviewed `SKILL.md` and `AGENTS.md`, or explicitly behavioral Markdown, can select a matching specialist from the task. Reconcile reviewed non-runtime scope, explicit concerns, selections and domain effects under [specialist selection](specialist-composition.md#selection-and-actual-use). A stage alone never selects a specialist.
 
 Use `--stage discover|define|plan|design|build|verify|review|ship` (router defaults to Discover; execution-plan drafts default to Plan). Assignments carry stage, `active_in_stage`, protected authority and domain outcome; inactive assignments are preparation-only. The execution plan retains them as `specialist_assignments`. Re-route after impact analysis and stage changes. Structured concerns such as `ui`, `security`, `contracts`, `debugging` and `payments` avoid language-dependent guesses. Sensitive-data risk facts also select security without selecting UI. Platform packs remain independently evidence-gated.
 
@@ -115,16 +115,9 @@ Scope is evidence, not a permanent label. Re-route when new affected paths are d
 
 ## Execution planning
 
-Specialist selection distinguishes current guidance from new formal domain work. For inspected mechanical edits within settled decisions, pass complete `--risk-*` facts and `--guidance-evidence` with the concrete diff review; an accepted non-runtime scope assessment also qualifies. The router preserves `required_specialists` with `participation`/`handoff_required`; the planner separates `specialist_guidance` and `specialist_assignments`. Incomplete inspection, material risk/domain concerns and explicit assignments keep the formal route. This never removes `bound_specialist_assignments` or retained task commitments. See [composition](specialist-composition.md#selection-and-actual-use).
+Use the router's `participation` and `handoff_required` to separate `specialist_guidance` from `specialist_assignments`. Guidance never removes `bound_specialist_assignments` or retained commitments.
 
-A **new** execution plan is required when:
-
-- final task risk is Tier 2 or Tier 3; or
-- the known change scope is `cross-boundary`.
-
-Project complexity alone does not require a new plan. A local typo or contained Tier 1 change in a medium/large repository stays on the light route while retaining relevant project intelligence.
-
-When a current plan already covers the objective, scope, ownership, dependencies, and contracts, reuse and validate it instead of producing a duplicate plan.
+Plan for final Tier 2/3 or `cross-boundary` work. Reuse and validate a current plan covering the objective, scope, ownership, dependencies and contracts. Repository size alone does not force a plan. Retain relevant project intelligence even on the light route.
 
 Draft when required:
 
@@ -169,7 +162,9 @@ python scripts/execution_plan.py draft --root <project> --task-contract <accepte
 python scripts/execution_plan.py validate <plan.json> --task-contract <effective-contract.json> --json
 ```
 
-The draft links workstreams to the retained criteria and evidence requirements. Each required outcome and obligation must have an owner inside the accepted scope. The draft's `task_contract` includes supplied risk facts and the higher of the accepted and classified tiers. Tier 2/3 still requires planning. Keep the routing snapshot, policy and effective floor consistent.
+The draft links workstreams to the retained criteria and evidence requirements. Each required outcome and obligation must have an owner inside the accepted scope. The draft's `task_contract` includes supplied risk facts and the higher of the accepted and classified tiers. Keep the routing snapshot, policy and effective floor consistent.
+
+For [retained product choices](shared-improvement-contracts.md#product-decisions-r49), validate against the independently captured contract. `owner_decision_holds` identifies dependent workstreams and their downstream consumers. Continue independent authorized work. Resolve and recapture before starting held work, then revalidate.
 
 If planning raises risk or introduces an active formal assignment, retain the effective contract independently via `project_state.py capture --task-contract` before binding assignments or collecting evidence. Use the same contract for subsequent stages. Bind required assignments with `--specialist-assignment` and their current contract digest. The stage-specific default ID is `vibe-route/<stage>/<specialist>`. An existing retained ID with a matching assignment also works. A draft grants no authority to start an agent. Preparation and guidance alone create no assignment.
 

@@ -60,6 +60,9 @@ def validate_assignment(value, contract):
     paths(value["scope"], True)
     paths(value.get("input_excludes", []))
     require(all(covered(p, contract["scope"]) for p in value["scope"]), "assignment exceeds retained task scope")
+    pending = behavior.scoped_owners(contract, value["scope"], pending=True)
+    if pending and (value["authorized_actions"] or value["stage"] in ("build", "ship")):
+        raise ValueError("resolve owner decisions before dependent actions: " + ", ".join(pending))
     criteria = {c["id"]: c for c in contract["acceptance_criteria"]}
     obligations = {e["id"]: e for e in contract["evidence_requirements"]}
     require(behavior.strings(value["criterion_ids"], True) and len(set(value["criterion_ids"])) == len(value["criterion_ids"]) and not set(value["criterion_ids"]) - criteria.keys(), "assignment has unknown/duplicate criterion links")
@@ -193,9 +196,9 @@ def assignment_inputs(root, contract, specification, skills_dir, state):
     assignment = copy.deepcopy(specification)
     assignment.setdefault("completion_binding", "current-delivery" if assignment.get("stage") in ("verify", "review", "ship") else "stage-handoff")
     entry = validate_assignment(assignment, contract)
+    import project_state
+    inherited = project_state.inherit_contract(root, contract, recorded=True)
     if entry["id"] == "ui-ux-skill":
-        import project_state
-        inherited = project_state.inherit_contract(root, contract)
         required = behavior.related_design_ids(inherited, assignment["scope"])
         require(required <= set(assignment.get("design_decision_ids", [])),
                 "UI continuation must inherit retained design decisions through planning or state capture")

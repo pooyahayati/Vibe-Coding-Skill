@@ -24,13 +24,7 @@ This is the canonical check-selection policy for the Head, capability packs and 
 
 ### New-test rule
 
-Use:
-
-`New scenarios = required scenarios not already covered + new regression scenarios + relevant new boundary scenarios − duplicates`
-
-An existing test is sufficient when it exercises the same behavior and would detect the same meaningful failure mode. Do not rewrite or duplicate equivalent tests merely to increase evidence volume.
-
-A new test should expose behavior or a failure mode, not mirror internal implementation structure.
+Start from required outcomes, regressions and relevant new boundaries. Reuse an existing check if it detects the same meaningful failure. Add only missing coverage at the cheapest sufficient level. Check observable behavior and protected state instead of restating implementation details.
 
 ### From observable criterion to a check
 
@@ -86,12 +80,7 @@ Prioritize:
 
 ## Deduplication and stopping rule
 
-Before adding a test, ask:
-
-- Which acceptance criterion or failure mode does this detect?
-- Is that behavior already detected by an existing test at an equal or better level?
-- Is a cheaper/lower-level test sufficient?
-- Does this test cover a real boundary, or only restate implementation details?
+Apply the [new-test rule](#new-test-rule) before adding any check.
 
 Stop verification when:
 

@@ -4,6 +4,12 @@ User-facing release summaries; [CHANGELOG.md](CHANGELOG.md) retains technical hi
 
 From `1.0.0`, publication requires no model evaluation/provider key. Recent releases include a verified portable ZIP and checksum; publication does not update local installations. The pre-1.0 entries below describe historical policies, not current release requirements.
 
+## 1.9.3 — Clearer owner choices and shorter instructions
+
+- Ask about unresolved product choices that change the outcome, explain the recommendation and continue independent work. Routine technical choices stay with the agent.
+- Carry answers through handoffs and resumed tasks. A proposal or passing test cannot stand in for the owner's decision.
+- Read shorter core instructions and follow detailed guidance when needed. Existing checks for high-risk changes and releases still apply.
+
 ## 1.9.2 — More reliable completion and recovery
 
 - Keep risk levels, required specialist reviews and owner design choices intact when plans change or work resumes.

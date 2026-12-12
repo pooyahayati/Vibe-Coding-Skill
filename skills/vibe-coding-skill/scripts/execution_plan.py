@@ -308,7 +308,9 @@ def draft(
 
 
 def validate_plan(plan: dict[str, Any], task_contract: dict[str, Any] | None = None) -> dict[str, Any]:
-    failures: list[str] = load_behavior_contract().plan_failures(plan, task_contract)
+    behavior = load_behavior_contract()
+    failures: list[str] = behavior.plan_failures(plan, task_contract)
+    held = {}
     handoffs = plan.get("bound_specialist_assignments", [])
     try:
         if not isinstance(handoffs, list):
@@ -365,7 +367,7 @@ def validate_plan(plan: dict[str, Any], task_contract: dict[str, Any] | None = N
         if not isinstance(deps, list):
             failures.append(f"workstream {wid or index} depends_on must be an array")
         scope = row.get("scope")
-        if not isinstance(scope, list) or not any(
+        if not isinstance(scope, list) or not scope or not all(
             isinstance(value, str) and value.strip() for value in (scope or [])
         ):
             failures.append(f"workstream {wid or index} requires non-empty scope")
@@ -402,6 +404,27 @@ def validate_plan(plan: dict[str, Any], task_contract: dict[str, Any] | None = N
         failures.append(
             "workstream dependency cycle: " + " -> ".join(cycle)
         )
+
+    # Scope the hold to the affected streams and their downstream consumers.
+    # A proposed value is useful for discussion, never a build default.
+    if not failures and contract and contract.get("owner_decisions"):
+        for row in workstreams:
+            pending = behavior.scoped_owners(contract, row["scope"], pending=True)
+            if pending:
+                held[str(row["id"]).strip()] = sorted(pending)
+        if held:
+            changed = True
+            while changed:
+                changed = False
+                for row in workstreams:
+                    wid = str(row["id"]).strip()
+                    keys = set(held.get(wid, []))
+                    for dep in row.get("depends_on", []):
+                        keys.update(held.get(dep, []))
+                    if keys and sorted(keys) != held.get(wid):
+                        held[wid] = sorted(keys)
+                        changed = True
+            failures.append("resolve owner decisions for dependent workstreams: " + ", ".join(sorted(held)))
 
     for left_index, left in enumerate(workstreams):
         if not isinstance(left, dict):
@@ -546,6 +569,7 @@ def validate_plan(plan: dict[str, Any], task_contract: dict[str, Any] | None = N
         "integration_point_count": len(integrations),
         "task_contract_checked": "task_contract" in plan,
         "acceptance_baseline_checked": task_contract is not None,
+        **({"owner_decision_holds": held} if held else {}),
     }
 
 

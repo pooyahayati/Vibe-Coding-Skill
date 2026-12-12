@@ -34,6 +34,40 @@ def design_decision(key="primary-palette", kind="choice"):
 
 
 class BehaviorContractTests(unittest.TestCase):
+    def test_owner_choice_holds_only_dependent_work_and_cannot_self_approve(self):
+        import specialist_handoff
+        decision = {"id": "expiry", "question": "When should an unpaid order expire?",
+                    "scope": ["orders"], "status": "proposed", "choice": "24 hours"}
+        c = dict(contract(1), schema_version=2, objective="Expire unpaid orders",
+                 scope=["orders", "reports", "labels"], owner_decisions=[decision])
+        with tempfile.TemporaryDirectory() as td:
+            p = execution_plan.draft(Path(td), c["objective"], task_contract=c)
+        c = p["task_contract"]
+        self.assertEqual(c["owner_decisions"], [decision])
+        stream, = p["workstreams"]
+        p["workstreams"] = [dict(stream, id=name, scope=[name], depends_on=deps)
+                            for name, deps in (("orders", []), ("reports", ["orders"]), ("labels", []))]
+        self.assertEqual(execution_plan.validate_plan(p, c)["owner_decision_holds"],
+                         {"orders": ["expiry"], "reports": ["expiry"]})
+        assignment = {"format": "vibe-specialist-assignment", "schema_version": 1, "task_id": c["task_id"],
+                      "assignment_id": "edit", "specialist_id": "ui-ux-skill", "stage": "build",
+                      "contract_sha256": behavior.digest(c), "criterion_ids": ["label"], "scope": ["orders"],
+                      "settled_decisions": [], "protected_invariants": ["Stored setting unchanged"],
+                      "authorized_actions": ["Edit assigned text"], "evidence_requirement_ids": ["view"],
+                      "platform": {"stack": "fixture", "runtime": "Python"}}
+        with self.assertRaisesRegex(ValueError, "owner decisions"):
+            specialist_handoff.validate_assignment(assignment, c)
+        specialist_handoff.validate_assignment(dict(assignment, scope=["labels"]), c)
+        grant = {"kind": "delegation", "reference": "fixture:1", "statement": "Choose the order timeout"}
+        for bad in (dict(decision, status="confirmed"), dict(decision, authority=grant),
+                    dict(decision, status="confirmed", authority=grant), dict(decision, scope=["../escape"])):
+            with self.assertRaises(ValueError):
+                behavior.validate(dict(c, owner_decisions=[bad]))
+        revised = dict(c, owner_decisions=[dict(decision, status="delegated", authority=grant)])
+        p.update(task_contract=revised, task_contract_sha256=behavior.digest(revised))
+        self.assertEqual(execution_plan.validate_plan(p, c)["gate"], "BLOCK")
+        self.assertEqual(execution_plan.validate_plan(p, revised)["gate"], "PASS")
+
     def test_planning_retains_raised_risk_and_active_formal_routes(self):
         import specialist_handoff
         c = dict(contract(1), objective="Roll out the version change")

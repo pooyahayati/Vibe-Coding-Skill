@@ -6,6 +6,12 @@ Technical release history. Entries describe their release; current operating and
 
 No pending changes.
 
+## 1.9.3 — Scoped product decisions and leaner guidance
+
+- R49 adds optional `owner_decisions` to retained version-2 task contracts. Verify scoped authority, preserve decisions across task changes and reject stale approvals. Plans identify affected streams and downstream dependencies. Specialist actions and completion respect unresolved decisions.
+- R50 consolidates repeated instructions and routes detailed procedures from their point of use. Align the Markdown selection guidance with behavioral routing. The entry point is 30.6% smaller than 1.9.2 by UTF-8 bytes with LF endings.
+- Keep existing contracts without product decisions and the light route supported. Use matching tools when exchanging contracts that contain the new field.
+
 ## 1.9.2 — Reliable planning, completion and recovery
 
 - Retain planned risk and required specialist assignments, route behavioral instructions and check structured scope changes including renames.

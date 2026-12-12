@@ -104,12 +104,4 @@ Keep the Skill checkout outside product repositories. Global/user-level agent sk
 
 ## External tool version resolution
 
-Managed external tools such as Graphify and Trivy use a shared resolution policy:
-
-`Latest Stable Published → Compatibility Contract → Exact Runtime Resolution`
-
-Public instructions do not pin a normal operating version. At install or upgrade time, resolve the latest published stable release and run the tool-specific contract test. The exact version selected for that execution is treated as a runtime pin for reproducibility.
-
-If the latest candidate fails compatibility, use the recorded last-known-good fallback and surface that fallback in the evidence. Do not silently install an untested release.
-
-See `references/toolchain-version-resolution.md`.
+For Graphify and Trivy, follow [toolchain version resolution](toolchain-version-resolution.md). Resolve and test the latest stable candidate, pin the exact runtime for this execution and disclose any verified last-known-good fallback. Never silently install an untested release.
