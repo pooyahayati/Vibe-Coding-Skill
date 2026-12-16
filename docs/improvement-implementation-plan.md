@@ -4,6 +4,34 @@ Package numbers belong to the permanent [repository roadmap register](ROADMAP.md
 
 [ROADMAP.md](ROADMAP.md) tracks progress. This index defines package scope and acceptance and retains earlier specifications.
 
+## Product diagnostics — R51 then R52
+
+Apply these defaults to new applications, services and WordPress plugins, and to existing products when diagnostics are in scope. Reuse native facilities. A small tool can expose commands. Static content without runtime behavior needs no logger. Keep product errors separate from Skill feedback, test receipts and protected audit records.
+
+<a id="r51"></a>
+
+## R51 — Safe product diagnostics and repeat counts
+
+1. **Define and plan.** Add a short trigger in [the entry point](../SKILL.md) for the products above. Use [the operating model](../references/operating-model.md) to identify important failures and existing logging. Keep the details in [runtime guidance](../references/product-installation-and-runtime.md). Include the diagnostic outcome in existing acceptance criteria.
+2. **Build.** Record the error ID, severity, operation, component, version and sanitized message. Include request ID, environment, failing location and trace when available and useful. Exclude credentials, personal data and raw payloads before storage. Bound retention by age or size. A logging failure must not mask the original error.
+3. **Group repeats.** Within the same site or tenant and release, use stable details such as component, operation, error code and failure location. Ignore changing timestamps and request IDs. Start the count at one, keep the first occurrence, update the last and retain a useful sanitized example. Keep distinct failures separate.
+
+**Acceptance.** In one controlled example, the same failure on three requests yields one group with count three and correct first and last times. A different failure stays separate. The record identifies the failing operation without exposing the sample secret.
+
+<a id="r52"></a>
+
+## R52 — Error management and AI export
+
+After R51, carry its grouped records into [product verification](../references/execution-and-verification.md) and [WordPress delivery](../references/wordpress-delivery.md). Reuse the same example.
+
+1. **Manage.** Provide an authorized diagnostics view or equivalent commands. Support search, filtering, details, repeat counts, first and last occurrence, and storage usage. For WordPress, use a plugin-specific admin view or an existing filtered log viewer.
+2. **Export.** Allow copying one report and downloading selected or all in-scope groups as Markdown or JSON. Include counts, timestamps, technical context, expected and observed behavior and known reproduction steps. Mark unknowns explicitly and separate suspected causes from facts. Sanitize before preview, copy or download. Sharing stays manual.
+3. **Clear.** Allow individual, bulk, date-range and clear-all actions within the authorized product scope. Show the affected scope and count before confirming clear-all. Preserve other sites, plugins and protected records. Enforce permissions on every read, export and deletion.
+
+**Acceptance.** The view and both exports agree on the count of three and omit the sample secret. Selective deletion leaves the other group intact. Clear-all removes only eligible records. Reuse existing permission checks to demonstrate that unauthorized access, export and deletion fail.
+
+Use existing evidence wherever sufficient. Add a focused regression only for a missing failure case. No new service, specialist, model call or per-edit test suite is required.
+
 <a id="r49"></a>
 
 ## R49 — Decision ownership

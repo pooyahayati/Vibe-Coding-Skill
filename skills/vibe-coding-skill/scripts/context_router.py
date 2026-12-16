@@ -43,6 +43,15 @@ WORDPRESS_SCOPED_CONTAINERS = {
     ("wp-content", "mu-plugins"),
 }
 CONTEXT_FACT_FIELDS = ("runtime", "platform", "capability", "concern")
+HEAD_REFERENCES = {
+    "version-sensitive": ("references/version-matched-documentation.md",),
+    "operational-readiness": ("references/product-installation-and-runtime.md",),
+    "product-diagnostics": (
+        "references/operating-model.md",
+        "references/product-installation-and-runtime.md",
+        "references/execution-and-verification.md",
+    ),
+}
 
 
 def load_config() -> dict[str, Any]:
@@ -154,7 +163,7 @@ def validate_context_facts(
         field: set() for field in CONTEXT_FACT_FIELDS
     }
     supported["concern"].update(load_specialist_manager().supported_concerns())
-    supported["concern"].update({"version-sensitive", "operational-readiness"})
+    supported["concern"].update(HEAD_REFERENCES)
     for pack in config.get("packs", {}).values():
         for field, values in pack.get("context_facts", {}).items():
             if field not in supported:
@@ -1127,10 +1136,13 @@ def plan(
     routing_uncertainties.extend(document_conflicts)
     core_mode = selected_core_mode(int(risk["tier"]))
     core_refs = list(config["core_context"][core_mode])
-    if "version-sensitive" in normalized_context_facts.get("concern", []):
-        core_refs.append("references/version-matched-documentation.md")
-    if "operational-readiness" in normalized_context_facts.get("concern", []):
-        core_refs.append("references/product-installation-and-runtime.md")
+    concerns = normalized_context_facts.get("concern", [])
+    for concern in concerns:
+        for ref in HEAD_REFERENCES.get(concern, ()):
+            if ref not in core_refs:
+                core_refs.append(ref)
+    if "product-diagnostics" in concerns and "wordpress" in selected:
+        core_refs.append("references/wordpress-delivery.md")
     if (
         complexity["level"] == "large"
         and "references/project-intelligence.md" not in core_refs

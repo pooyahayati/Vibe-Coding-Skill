@@ -6,6 +6,12 @@ Technical release history. Entries describe their release; current operating and
 
 No pending changes.
 
+## 1.9.5 — Product diagnostics and operator controls
+
+- R51 routes `product-diagnostics` through preparation and execution planning. Require safe error context, per-scope repeat counts, first and last occurrence and bounded storage in supported products.
+- R52 specifies authorized inspection, manual Markdown and JSON export, selective and full clearing with isolation, and a shared verification example. Route WordPress guidance only with platform evidence.
+- The preparation command delegates validation of routing concerns to the context router. Unknown concerns still fail. No new runtime service, model call or receipt format is required.
+
 ## 1.9.3 — Scoped product decisions and leaner guidance
 
 - R49 adds optional `owner_decisions` to retained version-2 task contracts. Verify scoped authority, preserve decisions across task changes and reject stale approvals. Plans identify affected streams and downstream dependencies. Specialist actions and completion respect unresolved decisions.

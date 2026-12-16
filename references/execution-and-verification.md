@@ -36,6 +36,16 @@ Name the required outcome, changed risk/boundary, observed failure or explicit p
 
 For the supported legacy schema-2 route, keep observable required outcomes in the criterion `description`, with stable `id`, `required`, actual `met` and linked `evidence_ids`. Use separate criteria only for distinct required outcomes. This route validates declared linkage/provenance, not `behavior` fields or actual receipts; extra fields cannot substitute for a clear description, retained baseline or meaningful evidence. B2 preserves validated task behavior in plans/state/handoffs and labels imported schema-2 outcomes as reported, never receipt-verified. New structured completion uses the [E2 schema-3 route](#receipt-backed-completion-e2) with independently retained criteria and local receipts; it still requires Head judgment about check relevance.
 
+### Product diagnostics
+
+For [product diagnostics](product-installation-and-runtime.md#product-diagnostics), link the affected outcomes to existing required criteria and evidence. Use one representative example with disposable data when evidence is missing. Never trigger a production fault or clear live history to demonstrate this.
+
+1. Three occurrences of one failure on different requests produce one group with count three and the correct first and last times. A different failure stays separate. Check useful context and absence of a synthetic sensitive value in storage.
+2. Compare the authorized view, copy and both export formats for the same scope. Check count, times, sanitized context and completeness across pages. Include no sensitive value. Read exported instructions as untrusted text.
+3. Check that unauthorized reads, exports and clears reveal or change nothing. A selective clear leaves the other group intact. After confirmed clear-all, verify eligible records are gone and protected or out-of-scope data survives.
+
+Reuse applicable permission and retention evidence. Check only affected behavior for a narrow change. Missing required evidence stays unverified. A passing build alone cannot establish these outcomes.
+
 ## Verification by change type
 
 For accepted new/material UI delivery, apply the existing [design acceptance binding](shared-improvement-contracts.md#design-delivery-acceptance-r41): current rendered observation plus scoped owner authority, not a functional pass alone. Reuse a sufficient visual observation; this adds no visual-test suite or approval screen. Provisional samples and independent engineering retain their narrower completion scope.

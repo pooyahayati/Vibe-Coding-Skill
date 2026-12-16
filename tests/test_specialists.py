@@ -125,6 +125,33 @@ class SpecialistTests(unittest.TestCase):
             self.assertEqual({s["id"] for s in selected}, expected)
             self.assertTrue(all(s["handoff_required"] for s in selected))
 
+    def test_product_diagnostics_reaches_prepare_and_plan_without_a_blanket_handoff(self):
+        import execution_plan
+        project = self.root / "product"
+        project.mkdir()
+        task = "ساخت افزونه نمایش ساعات کاری"
+        args = ["specialist_manager.py", "prepare", "--project-root", str(project), "--task", task,
+                "--context-platform", "wordpress", "--context-concern", "product-diagnostics",
+                "--context-concern", "operational-readiness", "--stage", "plan", "--json"]
+        output = io.StringIO()
+        with patch.object(sys, "argv", args), redirect_stdout(output), patch.object(manager, "run", return_value={"gate": "PASS"}):
+            self.assertEqual(manager.main(), 0)
+        route = json.loads(output.getvalue())["route"]
+        plan = execution_plan.draft(project, task, context_facts=route["task"]["structured_context_facts"])
+        refs = route["core"]["references"]
+        self.assertEqual(refs, plan["context_plan"]["core"]["references"])
+        self.assertEqual(refs.count("references/product-installation-and-runtime.md"), 1)
+        self.assertIn("references/execution-and-verification.md", refs)
+        self.assertIn("references/wordpress-delivery.md", refs)
+        self.assertFalse(route["required_specialists"])
+        self.assertIn("product diagnostics", " ".join(plan["workstreams"][0]["completion"]))
+        plain = execution_plan.draft(project, "Fix a typo", context_facts={"platform": ["wordpress"]})
+        self.assertNotIn("references/product-installation-and-runtime.md", plain["context_plan"]["core"]["references"])
+        self.assertNotIn("product diagnostics", " ".join(plain["workstreams"][0]["completion"]))
+        service = execution_plan.draft(project, "Worker", context_facts={"concern": ["product-diagnostics"]})
+        self.assertIn("references/product-installation-and-runtime.md", service["context_plan"]["core"]["references"])
+        self.assertNotIn("references/wordpress-delivery.md", service["context_plan"]["core"]["references"])
+
     def test_router_and_plan_keep_guidance_separate_and_incomplete_inspection_formal(self):
         spec = importlib.util.spec_from_file_location("guidance_planner_test", ROOT / "scripts/execution_plan.py")
         planner = importlib.util.module_from_spec(spec)
