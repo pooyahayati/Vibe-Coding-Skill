@@ -850,9 +850,11 @@ def main() -> int:
             raise ValueError("skills and update state must stay outside the product repository")
         if skills.is_relative_to(state) or state.is_relative_to(skills):
             raise ValueError("update state and skill discovery directories must be separate")
-        unknown_concerns = set(args.concern) - supported_concerns()
-        if unknown_concerns:
-            raise ValueError("unknown specialist concerns: " + ", ".join(sorted(unknown_concerns)))
+        # Prepare delegates validation to the router, which also owns non-specialist concerns.
+        if args.mode != "prepare":
+            unknown_concerns = set(args.concern) - supported_concerns()
+            if unknown_concerns:
+                raise ValueError("unknown specialist concerns: " + ", ".join(sorted(unknown_concerns)))
         risk_facts = {field: getattr(args, "risk_" + field) for field in load_risk_classifier().INPUT_FIELDS
                       if getattr(args, "risk_" + field) is not None}
         route = None

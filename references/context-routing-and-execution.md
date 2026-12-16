@@ -82,6 +82,8 @@ Supported fact fields are `runtime`, `platform`, `capability`, and `concern`. Or
 
 Equivalent requests in different human languages should select the same packs when supplied the same structured context facts.
 
+For a new executable product or an explicit diagnostics change, carry `--context-concern product-diagnostics` through preparation, routing and any plan. Combine with `--context-platform wordpress` for a plugin. This selects [product diagnostics](product-installation-and-runtime.md#product-diagnostics) independently of language. Neither a debugging request nor a platform signal alone calls for a retrofit.
+
 ## Project intelligence under context reduction
 
 Context reduction means **read selectively**, not ignore architecture.

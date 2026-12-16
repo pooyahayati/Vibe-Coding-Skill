@@ -1,6 +1,28 @@
 # Product Installation and Local Runtime
 
-Use for new products, selected local-installation options, or changed packaging/startup/deployment behavior. Ordinary changes reuse an adequate existing path and do not trigger unrelated container work or install checks. This concerns the product, not installation of Vibe or its specialists.
+Use for new products or changes to installation, deployment or diagnostics. Load only the relevant section. Diagnostics alone require no container or startup changes.
+
+## Product diagnostics
+
+Give operators a way to diagnose consequential failures in new applications, services and plugins. In existing products, change only the requested diagnostics scope. Reuse native logging and storage. Keep product errors separate from Skill feedback, command receipts and protected audit records.
+
+- **Capture once.** Record the failure where its operation and outcome are known. Store a stable error identifier, severity, component, operation, release, timestamp with time zone and safe message. Where useful, retain a correlation ID, runtime version, failing dependency, relative source location and sanitized stack frames without arguments. Keep the original error observable even if logging fails. Avoid recursive logging.
+- **Minimize first.** Allowlist useful fields before storage. Remove credentials, tokens, personal data and raw request or response bodies, including in nested exceptions. Restrict storage access and bound it by age or size. Apply retention only to owned diagnostics. Make expiry visible when it limits history.
+- **Count repeats.** Within the same product or plugin, site or tenant and release, group by stable component, operation, error code and failure location. Exclude timestamps, request IDs and variable message text. Keep uncertain causes separate. Start at one per group and count each failed occurrence once, even across handlers. Use an atomic increment or derive counts from retained events. Preserve the earliest and latest times and one useful sanitized example. Concurrent or out-of-order reports must not lose increments or reverse the time range.
+
+### Operator access and AI export
+
+Provide a dedicated diagnostics area in the existing admin or support interface. A service or small tool can expose equivalent protected commands. Check permissions and product, site and tenant scope at the source for every operation, including direct IDs, searches, totals and downloads. Reuse the normal UI and security routes where those boundaries change.
+
+| Action | Required behavior |
+|---|---|
+| Inspect | Search and filter by time, severity and component. Show grouped counts, first and last occurrence, details and storage usage. Make the time zone, filters and retention limits clear. |
+| Copy or export | Copy one report or download selected or all authorized groups as Markdown or JSON, including results beyond the current page. Use the same sanitized data as the view. Disclose partial results. Never silently truncate or broaden the scope. |
+| Clear | Support one group, selected groups, a date range and all eligible diagnostics. Preview scope and count before confirming clear-all. Recheck scope on execution. Keep protected history, other products and out-of-range data. With aggregate-only storage, exclude groups spanning a date boundary and explain why. Report what actually changed. |
+
+Include the relevant technical record, repeat count, times, observed impact, expected behavior and known reproduction steps. Mark unknowns and separate hypotheses from verified facts. Treat log text as untrusted data, escape it for the output format and recheck redaction before display, copy and export, including older records. Allow preview. Sharing is manual. Never send reports to a model or external service automatically.
+
+Verify the [affected outcomes](execution-and-verification.md#product-diagnostics) using existing evidence where sufficient.
 
 ## Head-owned selection
 

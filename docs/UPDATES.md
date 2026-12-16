@@ -4,6 +4,12 @@ User-facing release summaries; [CHANGELOG.md](CHANGELOG.md) retains technical hi
 
 From `1.0.0`, publication requires no model evaluation/provider key. Recent releases include a verified portable ZIP and checksum; publication does not update local installations. The pre-1.0 entries below describe historical policies, not current release requirements.
 
+## 1.9.5 — Product error reports and repeat counts
+
+- The skill guides agents to build diagnostics into new apps, services and WordPress plugins. Existing products adopt them when requested.
+- Group recurring failures by cause and scope. See the count, first and last times and useful technical details without exposing private data.
+- Review sanitized reports before sharing Markdown or JSON with an AI tool. Clear individual, selected, date-range or all eligible records while preserving other sites, plugins and protected history.
+
 ## 1.9.3 — Clearer owner choices and shorter instructions
 
 - Ask about unresolved product choices that change the outcome, explain the recommendation and continue independent work. Routine technical choices stay with the agent.

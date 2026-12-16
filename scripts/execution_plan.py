@@ -203,6 +203,12 @@ def draft(
         ],
     }
 
+    if "product-diagnostics" in route["task"]["structured_context_facts"].get("concern", []):
+        workstream["completion"].append(
+            "Verify in-scope product diagnostics: repeat counts and times, distinct failures, "
+            "sanitized exports matching the view, and authorized access and clearing within scope."
+        )
+
     integrations = [
         {
             "id": slug(value),

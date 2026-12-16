@@ -58,6 +58,8 @@ The Head translates intent into this contract from project evidence. Ask the use
 
 For a defect, preserve the reported reproduction and supplied boundary values. For changed authorization, data or integration behavior, include the relevant denial, state preservation or failure result. Do not require a success/failure pair for a copy correction or add unrelated cases merely because the repository is large. Protected existing behavior remains part of the change boundary.
 
+For [product diagnostics](product-installation-and-runtime.md#product-diagnostics), identify consequential failure paths and who may inspect them. Reuse an adequate platform facility. Include the observable support outcome and protected state in the existing criteria and required evidence. Respect approved retention and permissions. Resolve only material gaps with the owner.
+
 ### Examples and the smallest useful check
 
 | Changed behavior | Observable criterion | Relevant verification |

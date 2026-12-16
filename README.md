@@ -4,7 +4,7 @@
 
 A risk-adaptive engineering Head for AI-assisted development of small, medium and large software projects, including WordPress plugins. Works with OpenAI Codex, Claude Code and compatible skill-based agents.
 
-Current version: `1.9.3` — [stable release and portable ZIP](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/tag/v1.9.3).
+Current version: `1.9.5` — [stable release and portable ZIP](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/tag/v1.9.5).
 
 ## One engineering Head, focused specialists
 
@@ -80,6 +80,8 @@ Head precedence cannot dismiss a real vulnerability or contradictory evidence. T
 Keep generated reports outside product source. Development uses native project controls; Trivy is the only additional scanner in the Head workflow. [Native release gate](references/security-and-dependencies.md#native-release-gate).
 
 ## Verification and delivery
+
+New apps, services and WordPress plugins should give authorized operators a [diagnostics view or commands](references/product-installation-and-runtime.md#product-diagnostics). Group repeated errors with counts and timestamps, export sanitized Markdown or JSON for manual AI review and clear only eligible records. Existing products adopt this when diagnostics are in scope.
 
 - Changed acceptance checks need review against their pre-change definitions; a new green result cannot silently excuse deleted assertions or weaker expectations. Relevant security outcomes retain denial/data-protection evidence across handoffs. These controls add no blanket test quota.
 - Capacity, performance and recovery claims need evidence under stated workload/environment conditions. Local Docker/Compose startup alone is not proof of production scalability; ordinary edits do not trigger load tests. [Operational evidence](references/product-installation-and-runtime.md#measured-capacity-and-recovery).

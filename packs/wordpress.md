@@ -27,6 +27,6 @@ When the task includes plugin release/distribution, the delivered ZIP is the ver
 Direct core edits, raw cURL when the WordPress HTTP API fits, unconditional site-wide assets/requests, unprepared SQL, and assuming another plugin/theme is always present.
 
 ## Deeper references
-For plugin creation/release/distribution, load `references/wordpress-delivery.md`.
+For plugin creation, release, distribution or [product diagnostics](../references/wordpress-delivery.md#product-diagnostics), load the relevant section of `references/wordpress-delivery.md`.
 
 Official WordPress Plugin/Common APIs documentation remains authoritative for platform behavior. Specialist WordPress skills may add depth but are optional.

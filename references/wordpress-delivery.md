@@ -1,6 +1,6 @@
 # WordPress Delivery Workflow
 
-Use this reference only when the WordPress capability pack is active and the task includes plugin creation, release, distribution, installation/upgrade behavior, or a delivery artifact.
+Use this reference with the WordPress pack for plugin creation, release, distribution, installation/upgrade behavior, product diagnostics or a delivery artifact. For a diagnostics-only change, use the relevant section without triggering unrelated packaging work.
 
 The goal is an installable plugin artifact with evidence from that exact artifact, not merely a source tree that appears correct.
 
@@ -18,6 +18,12 @@ For a selected local Docker/Compose option, apply `references/product-installati
 | UI | Verify actual behavior, internationalization, and RTL when the supported audience requires it. |
 | WooCommerce | When relevant, use public CRUD/APIs and verify the affected HPOS and Cart/Checkout Blocks compatibility surfaces rather than assuming posts-based storage or classic checkout. |
 | Delivery | Build one installable ZIP, verify its embedded version/shape, and run install/upgrade checks against that exact ZIP. |
+
+## Product diagnostics
+
+For new plugins or in-scope diagnostics work, apply the [shared rules](product-installation-and-runtime.md#product-diagnostics) in a plugin admin tab or a suitably restricted existing viewer. Reuse WooCommerce logging when available and adequate. Keep a distinct plugin source and site scope. Never expose or truncate a shared WordPress debug log. Use owned storage if the provider cannot isolate records safely.
+
+Enforce appropriate capabilities and site scope server-side for listing, detail, copy, export and deletion, including REST/AJAX handlers. Protect state-changing requests against forgery. Scope queries by plugin and site even for bulk actions. Keep other plugins, multisite data and protected history intact. Reuse the [shared example](execution-and-verification.md#product-diagnostics) for the applicable installation.
 
 ## Prepared distribution source
 

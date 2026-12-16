@@ -1,17 +1,19 @@
 # Improvement Roadmap
 
-Canonical progress tracker. Reviewed on 2026-12-13, Asia/Tehran. All documented improvement packages use one permanent sequence, starting at **R1**.
+Canonical progress tracker. Reviewed on 2026-12-17, Asia/Tehran. All documented improvement packages use one permanent sequence, starting at **R1**.
 
 ## Current position
 
 | State | Position |
 |---|---|
-| Current phase | [R49–R50](improvement-implementation-plan.md#r49) implemented for 1.9.3. |
-| Delivery state | [1.9.3 changes](UPDATES.md#193--clearer-owner-choices-and-shorter-instructions) cover R1–R50. Verify the [published ZIP and checksum](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/tag/v1.9.3) separately from local installation. |
-| Next action | Record new work in the [register](#roadmap-register). |
-| Next unallocated ID | **R51** |
+| Current phase | [R51](improvement-implementation-plan.md#r51) and [R52](improvement-implementation-plan.md#r52) implemented for 1.9.5. |
+| Delivery state | [1.9.5 changes](UPDATES.md#195--product-error-reports-and-repeat-counts) cover R1–R52. [Release and checksum](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/tag/v1.9.5). |
+| Next action | Record future work in the [register](#roadmap-register). |
+| Next unallocated ID | **R53** |
 
-Previous cycle [R44–R48](improvement-implementation-plan.md#r44) shipped in [1.9.2](UPDATES.md#192--more-reliable-completion-and-recovery) after [PR #119](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/119) merged as `331574ac8e476e56b20e4732ec3d604a2d41901e`.
+Previous cycle [R49–R50](improvement-implementation-plan.md#r49) shipped in [1.9.3](UPDATES.md#193--clearer-owner-choices-and-shorter-instructions) after [PR #121](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/121).
+
+[R44–R48](improvement-implementation-plan.md#r44) shipped in [1.9.2](UPDATES.md#192--more-reliable-completion-and-recovery) after [PR #119](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/119) merged as `331574ac8e476e56b20e4732ec3d604a2d41901e`.
 
 <a id="current-cycle-r40-r41"></a>
 
@@ -151,6 +153,8 @@ Legacy aliases explain old conversations, PRs and technical references. In parti
 | R48 | None | [Evaluation fidelity](improvement-implementation-plan.md#r48) | **Complete** | 16 risk scenarios and 5 project cases matched their expected outcomes. Both approval directions checked. |
 | R49 | None | [Decision ownership](improvement-implementation-plan.md#r49) | **Implemented in 1.9.3** | Retain unresolved questions and sourced answers. Hold dependent work and keep unrelated tasks available. |
 | R50 | None | [Lean instructions](improvement-implementation-plan.md#r50) | **Implemented in 1.9.3** | Link definitive rules where they apply. Keep required controls, routing and the portable skill aligned. |
+| R51 | None | [Safe product diagnostics and repeat counts](improvement-implementation-plan.md#r51) | **Implemented in 1.9.5** | Preparation and planning route the guidance. A disposable example grouped three out-of-order occurrences and separated other failures. |
+| R52 | None | [Error management and AI export](improvement-implementation-plan.md#r52) | **Implemented in 1.9.5** | The same example checked sanitized copy and exports, denied access and isolated clearing. Each delivered product needs its own relevant evidence. |
 
 ## Numbering policy
 
@@ -161,7 +165,7 @@ Legacy aliases explain old conversations, PRs and technical references. In parti
 
 ## Scope and execution rules
 
-- R49–R50 keep small tasks lightweight. No new approval, file or test quota for routine work.
+- R51–R52 reuse product facilities and one representative failure scenario. Unrelated edits do not trigger a diagnostics retrofit or extra checks.
 - Work on one package at a time. Record its branch/PR, relevant checks, acceptance, blocker and next action at meaningful transitions.
 - Preserve Head authority, the sole UI/UX specialist, risk floors, required findings, scoped evidence freshness and current-source checks for new tasks.
 - Reuse existing preparation caching, test selection and valid evidence. Add only meaningful missing regressions; no test-count target, coverage quota, model evaluation or new framework.

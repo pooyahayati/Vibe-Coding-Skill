@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires Python 3.10+ and Git. Publication requires an installed native Trivy executable and relevant local release scans. Graphify is conditional. Network access is needed for registry, vulnerability data, GitHub and tool-update checks.
 metadata:
   author: "Pooya Hayati"
-  version: "1.9.3"
+  version: "1.9.5"
 ---
 
 # Vibe Coding Skill
@@ -50,6 +50,10 @@ MUST:
 - use the route returned by task-start specialist preparation below. For offline discovery only, run `python scripts/context_router.py --root <project> --task "<task>" --path <known-path> --json`.
 
 Separate project complexity, task risk, change scope and capability packs. Re-route when affected paths or effects change. With incomplete inspection, inspect missing regions or supply confirmed facts before relying on absence. Keep relevant entrypoints, instructions and invariants even on a light route.
+
+### Product diagnostics
+
+For new apps, services and WordPress plugins, or existing products when diagnostics are in scope, pass `--context-concern product-diagnostics`. Require [grouped errors, authorized management and sanitized export](references/product-installation-and-runtime.md#product-diagnostics) with [evidence of the relevant outcomes](references/execution-and-verification.md#product-diagnostics). Skip static content without runtime behavior and unrelated edits.
 
 ### New project
 
