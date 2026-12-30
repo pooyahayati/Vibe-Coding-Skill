@@ -125,6 +125,20 @@ class SpecialistTests(unittest.TestCase):
             self.assertEqual({s["id"] for s in selected}, expected)
             self.assertTrue(all(s["handoff_required"] for s in selected))
 
+    def test_wordpress_plugin_requirements_reach_fixes_and_new_plugins_only_on_platform_evidence(self):
+        import execution_plan
+        project = self.root / "plugin"
+        project.mkdir()
+        for task in ("اصلاح افزونه وردپرسی", "افزونه ووکامرس بساز", "Update the WordPress plugin"):
+            with self.subTest(task=task):
+                plan = execution_plan.draft(project, task)
+                requirements = " ".join(plan["workstreams"][0]["completion"])
+                for term in ("WordPress 7.2+", "PHP 8.3+", "security", "browser requests",
+                             "outbound HTTP", "database queries", "baseline", "project limits"):
+                    self.assertIn(term, requirements)
+        other = execution_plan.draft(project, "Update a PHP library")
+        self.assertNotIn("WordPress", " ".join(other["workstreams"][0]["completion"]))
+
     def test_product_diagnostics_reaches_prepare_and_plan_without_a_blanket_handoff(self):
         import execution_plan
         project = self.root / "product"

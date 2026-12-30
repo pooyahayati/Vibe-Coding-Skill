@@ -1,10 +1,25 @@
 # WordPress Delivery Workflow
 
-Use this reference with the WordPress pack for plugin creation, release, distribution, installation/upgrade behavior, product diagnostics or a delivery artifact. For a diagnostics-only change, use the relevant section without triggering unrelated packaging work.
+Apply the plugin requirements to new plugins, existing plugins, bug fixes and upgrades, including WooCommerce extensions. Read only the sections relevant to the change. Packaging and installation are delivery checks.
 
 The goal is an installable plugin artifact with evidence from that exact artifact, not merely a source tree that appears correct.
 
 For a selected local Docker/Compose option, apply `references/product-installation-and-runtime.md`: provide or reuse a suitable WordPress/database environment, install the exact plugin ZIP and exercise its requested behavior. Containers supply the environment; the plugin deliverable and install/upgrade requirements remain unchanged.
+
+## Plugin requirements
+
+**Minimum versions.** Put `Requires at least: 7.2` and `Requires PHP: 8.3` in the [main plugin header](https://developer.wordpress.org/plugins/plugin-basics/header-requirements/). Raise lower declarations even for maintenance releases. Respect stricter project minimums. Align the readme, dependency constraints, build and test environments. Confirm supported hosts before rollout and disclose the change to existing users. Hold deployment to an incompatible host. Never upgrade a customer's server implicitly.
+
+Use the [WordPress 7.2 APIs](https://make.wordpress.org/core/2026/11/20/wordpress-7-2-field-guide/) and PHP 8.3 features that simplify the implementation. Avoid shims for older versions. Guard newer optional APIs so the declared minimum still works. Verify the affected behavior at the supported minimum before claiming compatibility. Only list versions actually tested under `Tested up to`.
+
+**Requests and security.** Make both required acceptance criteria for affected runtime flows. Use the existing workflow check and evidence record. In a retained task contract bind the counts to the expected outcome and mark confirmed protection boundaries with `security_boundary: true`, a denial expectation and protected invariants. Reuse valid evidence for unchanged paths. A documentation-only edit needs no runtime exercise.
+
+1. Before editing, choose a representative page load or action. Compare the previous build, or the same host page without the new feature, with the candidate using the same role, data, cache state and observation window. For a new flow, use an equivalent host operation and isolate the added work.
+2. Set numeric limits per flow and category from the baseline, required behavior and project capacity before judging the result. Record baseline, candidate, delta and limit separately for browser requests (assets, REST, AJAX and retries), outbound HTTP attempts and database queries. Use a network trace and scoped server counters such as [HTTP API diagnostics](https://developer.wordpress.org/reference/hooks/http_api_debug/) and [query count deltas](https://developer.wordpress.org/reference/functions/get_num_queries/). Count all relevant server requests once. Keep credentials, bodies and raw SQL out of evidence.
+3. Reject redundant requests, per-row fan-out, unbounded polling/retries, unexplained increases and exceeded limits. Explain necessary increases even under budget. Scope assets to their screens, batch or deduplicate work, bound timeouts and cache only across safe permission boundaries. Check an unrelated screen when global loading changes.
+4. Apply the [security checks](#wordpress-security-specifics) to the same flow. Record the observed result. Missing measurements or security evidence leave the affected claim unverified and block release. A valid ZIP or a passing scanner alone cannot establish either outcome.
+
+For example, one save that issues two identical AJAX writes fails even if the total request count is below budget. Verify that one action produces one intended change and that a denied attempt produces none.
 
 ## Stage contract
 
@@ -41,7 +56,7 @@ python scripts/wordpress_artifact.py package \
 
 The helper creates a deterministic ZIP with one top-level plugin directory and records the artifact SHA-256.
 
-It rejects symlinks and malformed plugin package structure. The source must contain one root-level PHP main plugin file with a `Plugin Name` header and an embedded `Version`.
+It rejects symlinks and malformed plugin package structure. The source must contain one root-level PHP main plugin file with `Plugin Name`, `Version` and both minimum versions in the [first 8 KiB](https://developer.wordpress.org/reference/functions/get_file_data/). Source inspection and ZIP verification reject missing, malformed or below-policy minimums.
 
 ## Artifact verification
 
@@ -84,9 +99,10 @@ python scripts/wordpress_artifact.py runtime-check \
 
 The runtime check:
 
+- checks WordPress and CLI PHP against the candidate's declared minimums before installing either ZIP. Check the web runtime separately if it differs from CLI PHP.
 - installs/activates the exact ZIP path;
 - confirms the installed version equals the ZIP header;
-- for upgrades, installs the previous ZIP first and then the candidate ZIP;
+- for upgrades, accepts an older support floor only on the historical input ZIP and installs it before the candidate;
 - deactivates/reactivates the plugin;
 - records SHA-256 for the tested artifact(s).
 
@@ -118,15 +134,10 @@ Never delete user data merely because a plugin is deactivated.
 
 ## WordPress security specifics
 
-For state-changing operations:
-
-- capability/authorization checks decide whether the actor is allowed;
-- nonces/request-intent checks help protect against unintended requests;
-- input validation/sanitization enforces data semantics;
-- output escaping belongs at the output context;
-- SQL uses WordPress APIs or prepared queries.
-
-A valid nonce without sufficient capability is not authorization.
+- Check capabilities and object/site scope on protected reads and writes, including AJAX. Specify a [REST permission callback](https://developer.wordpress.org/rest-api/extending-the-rest-api/adding-custom-endpoints/) for every route. Public access must be intentional. Protect cookie-authenticated mutations against forgery. A [nonce](https://developer.wordpress.org/apis/security/nonces/) cannot grant access.
+- Validate and sanitize input, escape output for its context, and use platform APIs or prepared SQL. Restrict outbound destinations and use the [safe HTTP API](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) for user-influenced URLs. Keep secrets server-side.
+- Rate-limit sensitive, expensive or abuse-prone operations server-side per appropriate actor and site. Bound repeated work even when requests are concurrent. Reuse existing platform controls when effective.
+- Verify the permitted outcome and the relevant denied or malformed request. For rate-limited paths, check the boundary. Rejected requests must not disclose protected data, mutate business state or trigger downstream work.
 
 ## Plugin Check and runtime behavior
 
@@ -174,6 +185,7 @@ A WordPress release is ready only when evidence appropriate to the change includ
 
 - artifact path and SHA-256;
 - plugin slug and embedded version;
+- declared and observed platform versions, request counts against limits and security outcomes for affected flows;
 - package/install smoke result;
 - real WordPress install result for delivery scope;
 - upgrade result when upgrading an existing released plugin;

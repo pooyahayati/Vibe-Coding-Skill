@@ -194,7 +194,8 @@ class ArtifactEvidenceRegressions(unittest.TestCase):
             root = Path(td)
             source = root / "source"
             source.mkdir()
-            (source / "demo.php").write_text("<?php\n/*\nPlugin Name: Demo\nVersion: 1.0.0\n*/\n")
+            (source / "demo.php").write_text("<?php\n/*\nPlugin Name: Demo\nVersion: 1.0.0\n"
+                                            "Requires at least: 7.2\nRequires PHP: 8.3\n*/\n")
             artifact = root / "demo.zip"
             wp.package_artifact(source, artifact, slug="demo")
             for initial in ([], [{"name": "demo"}]):
@@ -202,6 +203,8 @@ class ArtifactEvidenceRegressions(unittest.TestCase):
                     def run(binary, directory, args):
                         import json
                         output = json.dumps(initial) if args[:2] == ["plugin", "list"] else "1.0.0"
+                        if args[0] == "eval":
+                            output = '{"wordpress":"7.2","php":"8.3.0"}'
                         return {"command": args, "returncode": 0, "stdout": output, "stderr": "", "output": output}
                     with mock.patch.object(wp, "run_wp", side_effect=run):
                         result = wp.runtime_check(artifact, root)

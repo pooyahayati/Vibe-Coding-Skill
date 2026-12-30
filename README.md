@@ -4,7 +4,7 @@
 
 A risk-adaptive engineering Head for AI-assisted development of small, medium and large software projects, including WordPress plugins. Works with OpenAI Codex, Claude Code and compatible skill-based agents.
 
-Current version: `1.9.5` — [stable release and portable ZIP](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/tag/v1.9.5).
+Current version: `1.9.6` — [stable release and portable ZIP](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/tag/v1.9.6).
 
 ## One engineering Head, focused specialists
 
@@ -48,7 +48,7 @@ Project complexity, task risk and affected scope are separate decisions. A payme
 | **2 · Significant** | Auth, migrations, integrations, shared contracts or meaningful dependencies. | Explicit spec/plan, impact analysis and stronger relevant security/regression checks. |
 | **3 · Critical** | Destructive/irreversible work, sensitive data or material production impact. | Tier 2 controls, required approval, recovery plan and strong evidence; stop if critical verification is missing. |
 
-WordPress work additionally preserves public APIs, authorization, lifecycle/data retention, affected WooCommerce compatibility and the exact installable ZIP. [Operating model](references/operating-model.md) · [Risk rules](references/risk-and-autonomy.md).
+**WordPress plugins** require **WordPress 7.2+ and PHP 8.3+** for new builds, fixes and upgrades. [Plugin requirements](references/wordpress-delivery.md#plugin-requirements) cover security, request counts against project budgets, lifecycle, WooCommerce compatibility and verification of the exact installable ZIP. [Operating model](references/operating-model.md) · [Risk rules](references/risk-and-autonomy.md).
 
 ## Registered specialists
 

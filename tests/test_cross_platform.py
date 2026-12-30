@@ -516,7 +516,8 @@ class EvidenceCaptureTests(unittest.TestCase):
     def test_wordpress_artifact_reuses_verified_version_and_exact_bytes(self):
         artifact = self.base / "plugin.zip"
         with zipfile.ZipFile(artifact, "w") as z:
-            z.writestr("sample/sample.php", "<?php\n/*\nPlugin Name: Sample\nVersion: 1.2.3\n*/\n")
+            z.writestr("sample/sample.php", "<?php\n/*\nPlugin Name: Sample\nVersion: 1.2.3\n"
+                       "Requires at least: 7.2\nRequires PHP: 8.3\n*/\n")
         self.c["evidence_requirements"][0]["artifact_paths"] = [str(artifact)]
         r = self.run_check(wordpress_artifacts=True)["receipt"]
         self.assertEqual(r["result"], "pass")

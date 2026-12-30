@@ -1,17 +1,17 @@
 # Improvement Roadmap
 
-Canonical progress tracker. Reviewed on 2026-12-17, Asia/Tehran. All documented improvement packages use one permanent sequence, starting at **R1**.
+Canonical progress tracker. Reviewed on 2026-12-30, Asia/Tehran. All documented improvement packages use one permanent sequence, starting at **R1**.
 
 ## Current position
 
 | State | Position |
 |---|---|
-| Current phase | [R51](improvement-implementation-plan.md#r51) and [R52](improvement-implementation-plan.md#r52) implemented for 1.9.5. |
-| Delivery state | [1.9.5 changes](UPDATES.md#195--product-error-reports-and-repeat-counts) cover R1–R52. [Release and checksum](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/tag/v1.9.5). |
+| Current phase | [R53](improvement-implementation-plan.md#r53) implemented for 1.9.6. |
+| Delivery state | [WordPress plugin requirements](UPDATES.md#196--wordpress-plugin-requirements) follow R1–R52. [Release and checksum](https://github.com/pooyahayati/Vibe-Coding-Skill/releases/tag/v1.9.6). |
 | Next action | Record future work in the [register](#roadmap-register). |
-| Next unallocated ID | **R53** |
+| Next unallocated ID | **R54** |
 
-Previous cycle [R49–R50](improvement-implementation-plan.md#r49) shipped in [1.9.3](UPDATES.md#193--clearer-owner-choices-and-shorter-instructions) after [PR #121](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/121).
+Previous cycle [R51–R52](improvement-implementation-plan.md#r51) shipped in [1.9.5](UPDATES.md#195--product-error-reports-and-repeat-counts) after [PR #122](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/122).
 
 [R44–R48](improvement-implementation-plan.md#r44) shipped in [1.9.2](UPDATES.md#192--more-reliable-completion-and-recovery) after [PR #119](https://github.com/pooyahayati/Vibe-Coding-Skill/pull/119) merged as `331574ac8e476e56b20e4732ec3d604a2d41901e`.
 
@@ -155,6 +155,7 @@ Legacy aliases explain old conversations, PRs and technical references. In parti
 | R50 | None | [Lean instructions](improvement-implementation-plan.md#r50) | **Implemented in 1.9.3** | Link definitive rules where they apply. Keep required controls, routing and the portable skill aligned. |
 | R51 | None | [Safe product diagnostics and repeat counts](improvement-implementation-plan.md#r51) | **Implemented in 1.9.5** | Preparation and planning route the guidance. A disposable example grouped three out-of-order occurrences and separated other failures. |
 | R52 | None | [Error management and AI export](improvement-implementation-plan.md#r52) | **Implemented in 1.9.5** | The same example checked sanitized copy and exports, denied access and isolated clearing. Each delivered product needs its own relevant evidence. |
+| R53 | None | [WordPress plugin requirements](improvement-implementation-plan.md#r53) | **Implemented in 1.9.6** | Verified fixture installation and upgrade on WordPress 7.2 and PHP 8.3.35. Each plugin must supply its own request counts and security evidence. |
 
 ## Numbering policy
 

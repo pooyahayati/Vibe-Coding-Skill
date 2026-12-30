@@ -6,6 +6,11 @@ Technical release history. Entries describe their release; current operating and
 
 No pending changes.
 
+## 1.9.6 — WordPress plugin requirements (R53)
+
+- Require WordPress 7.2+ and PHP 8.3+ for new and existing plugins, including fixes. Check source and ZIP headers and the WP-CLI environment before installation. Older releases remain usable as upgrade inputs.
+- Require security evidence and compare browser requests, outbound HTTP and database queries against a baseline and project-specific limits for affected plugin flows.
+
 ## 1.9.5 — Product diagnostics and operator controls
 
 - R51 routes `product-diagnostics` through preparation and execution planning. Require safe error context, per-scope repeat counts, first and last occurrence and bounded storage in supported products.

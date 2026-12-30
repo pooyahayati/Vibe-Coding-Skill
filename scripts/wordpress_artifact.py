@@ -28,19 +28,21 @@ SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 VCS_PARTS = {".git", ".hg", ".svn", "__pycache__"}
 MAX_WP_STDOUT_CHARS = 1_048_576
 DIAGNOSTIC_CHARS = 4000
+PLUGIN_MINIMUMS = {"requires_at_least": "7.2", "requires_php": "8.3"}
 
 
 def header_value(text: str, label: str) -> str:
     pattern = re.compile(
-        rf"(?mi)^[ \t/*#@-]*{re.escape(label)}\s*:\s*(.+?)\s*$"
+        rf"(?ami)^(?:[ \t]*<\?(?:php)?)?[ \t/*#@]*{re.escape(label)}:(.*)$"
     )
     match = pattern.search(text)
     if not match:
         return ""
-    return match.group(1).strip().rstrip("*/").strip()
+    return re.split(r"\*/|\?>", match.group(1), maxsplit=1)[0].strip(" \t\v\f\0")
 
 
 def parse_headers(text: str) -> dict[str, str]:
+    text = text.replace("\r", "\n")
     return {
         key: header_value(text, label)
         for key, label in HEADER_FIELDS.items()
@@ -48,8 +50,27 @@ def parse_headers(text: str) -> dict[str, str]:
 
 
 def read_headers(path: Path) -> dict[str, str]:
-    text = path.read_text(encoding="utf-8", errors="ignore")[:8192]
-    return parse_headers(text)
+    # WordPress get_file_data() only sees the first 8 KiB, even for UTF-8.
+    with path.open("rb") as stream:
+        return parse_headers(stream.read(8192).decode("utf-8", "replace"))
+
+
+def version_parts(value: str) -> tuple[int, ...]:
+    if not re.fullmatch(r"[0-9]+\.[0-9]+(?:\.[0-9]+)?", value):
+        raise ValueError(f"expected a stable numeric version, got {value!r}")
+    parts = tuple(map(int, value.split(".")))
+    return parts if len(parts) == 3 else (*parts, 0)
+
+
+def require_minimums(headers: dict[str, str]) -> None:
+    for key, floor in PLUGIN_MINIMUMS.items():
+        value = headers[key]
+        try:
+            if version_parts(value) >= version_parts(floor):
+                continue
+        except ValueError:
+            pass
+        raise ValueError(f"{HEADER_FIELDS[key]} must be a stable version >= {floor}, got {value!r}")
 
 
 def contained(root: Path, path: Path) -> bool:
@@ -101,6 +122,7 @@ def inspect_source(
     main, headers = discover_main_file(root, main_file)
     if not headers["version"]:
         raise ValueError("plugin Version header is required for delivery")
+    require_minimums(headers)
     return {
         "source_root": str(root),
         "main_file": main.relative_to(root).as_posix(),
@@ -184,6 +206,8 @@ def package_artifact(
         raise RuntimeError("artifact slug changed during packaging")
     if result["version"] != source["version"]:
         raise RuntimeError("artifact Version header changed during packaging")
+    if any(result[key] != source[key] for key in PLUGIN_MINIMUMS):
+        raise RuntimeError("artifact platform requirements changed during packaging")
     result.update(
         {
             "source_root": str(source_root),
@@ -234,8 +258,8 @@ def inspect_artifact(artifact: Path) -> dict[str, Any]:
                 len(parts) == 2
                 and parts[1].lower().endswith(".php")
             ):
-                text = archive.read(info).decode("utf-8", "ignore")[:8192]
-                headers = parse_headers(text)
+                # Read the full member for ZIP integrity checks, but parse only WordPress's window.
+                headers = parse_headers(archive.read(info)[:8192].decode("utf-8", "replace"))
                 if headers["plugin_name"]:
                     main_candidates.append((info.filename, headers))
 
@@ -268,6 +292,7 @@ def verify_artifact(
     expected_version: str | None = None,
 ) -> dict[str, Any]:
     result = inspect_artifact(artifact)
+    require_minimums(result)
     failures: list[str] = []
     if expected_slug and result["slug"] != normalized_slug(expected_slug):
         failures.append(
@@ -405,6 +430,23 @@ def upgrade_version(value: str) -> tuple:
     return tuple(numbers), ("dev", "alpha", "beta", "rc", None).index(match[2]), int(match[3] or 0)
 
 
+def check_runtime_versions(step: dict[str, Any], current: dict[str, Any]) -> dict[str, str]:
+    require_wp_step(step, "WordPress and PHP versions")
+    try:
+        versions = json.loads(step["stdout"])
+        for name, key in (("wordpress", "requires_at_least"), ("php", "requires_php")):
+            actual = versions[name]
+            if not isinstance(actual, str):
+                raise ValueError(f"invalid {name} version")
+            # PHP distributions can append a package revision, e.g. 8.3.8-1ubuntu1.
+            numeric = re.sub(r"[-+][0-9].*$", "", actual) if name == "php" else actual
+            if version_parts(numeric) < version_parts(current[key]):
+                raise RuntimeError(f"{name} {actual} is below the plugin minimum {current[key]}")
+    except (ValueError, KeyError, TypeError) as exc:
+        raise RuntimeError("could not verify WordPress and PHP versions") from exc
+    return versions
+
+
 def runtime_check(
     artifact: Path,
     wordpress_root: Path,
@@ -425,9 +467,10 @@ def runtime_check(
 
     previous: dict[str, Any] | None = None
     if previous_artifact:
-        previous = verify_artifact(previous_artifact)
-        if not previous["verified"]:
-            raise ValueError("; ".join(previous["failures"]))
+        # A historical upgrade input can predate today's support policy.
+        # It still needs a valid ZIP, matching slug and distinct older version.
+        previous = inspect_artifact(previous_artifact)
+        previous["artifact_sha256"] = sha256(previous_artifact.resolve())
         if previous["slug"] != current["slug"]:
             raise ValueError("previous and current artifacts have different slugs")
         if (previous["artifact_sha256"] == current["artifact_sha256"]
@@ -458,6 +501,12 @@ def runtime_check(
     plugin_present_before = bool(matches)
     initial_version = matches[0].get("version") if matches else None
     steps.append(initial)
+
+    platform = run_wp(wp_bin, wordpress_root, [
+        "eval", "echo wp_json_encode( [ 'wordpress' => get_bloginfo( 'version' ), 'php' => PHP_VERSION ] );",
+    ])
+    versions = check_runtime_versions(platform, current)
+    steps.append(platform)
 
     if previous_artifact and previous:
         step = run_wp(
@@ -540,6 +589,7 @@ def runtime_check(
         "artifact": str(current_path),
         "artifact_sha256": current["artifact_sha256"],
         "embedded_version": current["version"],
+        "runtime_versions": versions,
         "previous_artifact": (
             str(previous_artifact.resolve())
             if previous_artifact

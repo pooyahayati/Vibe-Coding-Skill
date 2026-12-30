@@ -4,6 +4,11 @@ User-facing release summaries; [CHANGELOG.md](CHANGELOG.md) retains technical hi
 
 From `1.0.0`, publication requires no model evaluation/provider key. Recent releases include a verified portable ZIP and checksum; publication does not update local installations. The pre-1.0 entries below describe historical policies, not current release requirements.
 
+## 1.9.6 — WordPress plugin requirements
+
+- New plugins and updates, including fixes and WooCommerce extensions, now require WordPress 7.2+ and PHP 8.3+. Check existing sites before rolling out an update. The packaging helper rejects incompatible plugin headers and the runtime check verifies the host before installation.
+- For each affected flow, measure browser requests, outbound HTTP calls and database queries against a baseline and project limits. Check permissions, rejected requests and sensitive operations before release.
+
 ## 1.9.5 — Product error reports and repeat counts
 
 - The skill guides agents to build diagnostics into new apps, services and WordPress plugins. Existing products adopt them when requested.

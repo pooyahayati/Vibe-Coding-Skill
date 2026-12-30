@@ -4,6 +4,14 @@ Package numbers belong to the permanent [repository roadmap register](ROADMAP.md
 
 [ROADMAP.md](ROADMAP.md) tracks progress. This index defines package scope and acceptance and retains earlier specifications.
 
+<a id="r53"></a>
+
+## R53 — WordPress plugin requirements
+
+Apply the [plugin requirements](../references/wordpress-delivery.md#plugin-requirements) to new plugins, fixes and upgrades. Enforce the minimums in packaging and runtime checks. Include request budgets and security outcomes in existing acceptance criteria.
+
+**Acceptance.** Reject incompatible sources, candidate ZIPs and hosts. Allow an older release as upgrade input only. Verify installation and upgrade at the supported minimum. Route the checks to affected WordPress flows without imposing them on unrelated PHP work.
+
 ## Product diagnostics — R51 then R52
 
 Apply these defaults to new applications, services and WordPress plugins, and to existing products when diagnostics are in scope. Reuse native facilities. A small tool can expose commands. Static content without runtime behavior needs no logger. Keep product errors separate from Skill feedback, test receipts and protected audit records.

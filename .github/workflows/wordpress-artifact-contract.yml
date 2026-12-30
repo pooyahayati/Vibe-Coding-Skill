@@ -64,8 +64,8 @@ jobs:
           /**
            * Plugin Name: Vibe Artifact Fixture
            * Version: 1.0.0
-           * Requires at least: 6.0
-           * Requires PHP: 7.4
+           * Requires at least: 7.2
+           * Requires PHP: 8.3
            * Text Domain: vibe-artifact-fixture
            */
           add_action('init', static function () {});
@@ -76,8 +76,8 @@ jobs:
           /**
            * Plugin Name: Vibe Artifact Fixture
            * Version: 1.1.0
-           * Requires at least: 6.0
-           * Requires PHP: 7.4
+           * Requires at least: 7.2
+           * Requires PHP: 8.3
            * Text Domain: vibe-artifact-fixture
            */
           add_action('init', static function () {});
@@ -148,6 +148,8 @@ jobs:
             docker run --rm --user 0:0 --network vibe-wp-contract --volumes-from vibe-wp-runtime -e WORDPRESS_DB_HOST=vibe-wp-db:3306 -e WORDPRESS_DB_USER=wordpress -e WORDPRESS_DB_PASSWORD=wordpress -e WORDPRESS_DB_NAME=wordpress wordpress:cli --allow-root --path=/var/www/html "$@"
           }
 
+          docker exec vibe-wp-runtime php -r 'exit(PHP_VERSION_ID >= 80300 ? 0 : 1);'
+          wp eval 'if (version_compare(get_bloginfo("version"), "7.2", "<") || PHP_VERSION_ID < 80300) { WP_CLI::error("WordPress 7.2+ and PHP 8.3+ required"); }'
           wp plugin install /var/www/html/vibe-v1.zip --force --activate
           test "$(wp plugin get vibe-artifact-fixture --field=version)" = "1.0.0"
           wp plugin is-active vibe-artifact-fixture
