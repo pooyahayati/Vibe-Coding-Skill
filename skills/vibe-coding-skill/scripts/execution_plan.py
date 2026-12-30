@@ -203,6 +203,14 @@ def draft(
         ],
     }
 
+    if (any(pack["name"] == "wordpress" for pack in route["packs"])
+            and route["task"]["risk"]["scope_assessment"]["status"] != "accepted"):
+        workstream["completion"].append(
+            "For plugin builds, fixes and upgrades require WordPress 7.2+ and PHP 8.3+. "
+            "Verify security and compare browser requests, outbound HTTP and database queries "
+            "with the baseline and project limits for affected flows. Reject duplicates and unjustified increases."
+        )
+
     if "product-diagnostics" in route["task"]["structured_context_facts"].get("concern", []):
         workstream["completion"].append(
             "Verify in-scope product diagnostics: repeat counts and times, distinct failures, "

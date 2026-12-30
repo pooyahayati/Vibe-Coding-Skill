@@ -359,7 +359,8 @@ class PortableIntegrationTests(unittest.TestCase):
     def test_installed_wordpress_cli_preserves_long_state_with_stderr_warnings(self):
         source = self.product / "plugin-source"
         source.mkdir()
-        (source / "demo.php").write_text("<?php\n/* Plugin Name: Demo\nVersion: 1.0.0\n*/\n", encoding="utf-8")
+        (source / "demo.php").write_text("<?php\n/* Plugin Name: Demo\nVersion: 1.0.0\n"
+                                         "Requires at least: 7.2\nRequires PHP: 8.3\n*/\n", encoding="utf-8")
         artifact = self.home / "demo.zip"
         packaged = self.cli("wordpress_artifact.py", "package", "--source-root", source,
                             "--output", artifact, "--slug", "demo", "--json")
@@ -373,6 +374,8 @@ class PortableIntegrationTests(unittest.TestCase):
             def run(command, **kwargs):
                 if "list" in command:
                     stdout = json.dumps(plugins)
+                elif "eval" in command:
+                    stdout = '{"wordpress":"7.2","php":"8.3.0"}'
                 elif "get" in command:
                     stdout = "1.0.0\\n"
                 else:

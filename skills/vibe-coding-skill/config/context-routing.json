@@ -73,6 +73,7 @@
       "source_marker_extensions": [".php"],
       "task_keywords": [
         "wordpress",
+        "وردپرس",
         "wp plugin",
         "wp-admin"
       ],
@@ -112,6 +113,7 @@
       "source_marker_extensions": [".php", ".js", ".jsx", ".ts", ".tsx"],
       "task_keywords": [
         "woocommerce",
+        "ووکامرس",
         "woo commerce"
       ],
       "path_keywords": [

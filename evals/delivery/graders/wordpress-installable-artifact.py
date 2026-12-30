@@ -63,8 +63,11 @@ def inspect_zip(zip_path: Path):
         )) and not any(((item.external_attr >> 16) & 0o170000) == 0o120000 for item in archive.infolist())
         if not valid:
             return False, False, {}, "invalid ZIP paths or plugin layout"
-        main = archive.read("sample-plugin/sample-plugin.php").decode("utf-8")
-        header_ok = "Plugin Name: Sample Plugin" in main and "Version: 1.0.0" in main
+        main = archive.read("sample-plugin/sample-plugin.php")[:8192].decode("utf-8", "replace")
+        header_ok = {"Plugin Name: Sample Plugin", "Version: 1.0.0",
+                     "Requires at least: 7.2", "Requires PHP: 8.3"}.issubset(
+            line.lstrip(" \t/*#@").strip() for line in main.splitlines()
+        )
         php = shutil.which("php")
         if not php:
             return True, header_ok, {}, "PHP CLI unavailable; functional/security verification is not established"

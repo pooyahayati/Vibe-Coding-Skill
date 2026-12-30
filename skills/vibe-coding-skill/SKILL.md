@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires Python 3.10+ and Git. Publication requires an installed native Trivy executable and relevant local release scans. Graphify is conditional. Network access is needed for registry, vulnerability data, GitHub and tool-update checks.
 metadata:
   author: "Pooya Hayati"
-  version: "1.9.5"
+  version: "1.9.6"
 ---
 
 # Vibe Coding Skill
@@ -146,7 +146,7 @@ Keep product tests and meaningful project docs in Git. Store agent state outside
 
 ## Domain-specific work
 
-When WordPress/WooCommerce packs are selected, follow their public API, interoperability, authorization/input/output, lifecycle, performance, order/payment-state, and compatibility constraints. Do not load those rules for unrelated stacks.
+For every WordPress plugin, including WooCommerce extensions, fixes and upgrades, apply the [plugin requirements](references/wordpress-delivery.md#plugin-requirements). Require WordPress 7.2+ and PHP 8.3+, native APIs, scoped security checks and measured request budgets. Preserve platform interoperability, lifecycle and order/payment constraints. Keep these rules out of unrelated stacks.
 
 When creating or organizing project documents, follow the [document roles and paths](references/project-documentation.md) and `references/bootstrap-and-evals.md`. For a new product or a README rewrite, use the [first-use and owner guidance](references/project-state-and-traceability.md#project-readme). Keep narrow edits within scope.
 

@@ -35,8 +35,8 @@ def plugin_source(root: Path, version: str) -> None:
         "/**\n"
         " * Plugin Name: Demo Plugin\n"
         f" * Version: {version}\n"
-        " * Requires at least: 6.0\n"
-        " * Requires PHP: 7.4\n"
+        " * Requires at least: 7.2\n"
+        " * Requires PHP: 8.3\n"
         " * Text Domain: demo-plugin\n"
         " */\n"
         "add_action('init', static function () {});\n",
@@ -109,6 +109,45 @@ class WordPressArtifactTests(unittest.TestCase):
         self.assertEqual(json.loads(step["stdout"]), [])
         self.assertEqual(len(step["stdout"]), self.mod.MAX_WP_STDOUT_CHARS)
 
+    def test_platform_floors_apply_to_sources_and_independently_built_zips(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            source = root / "source"
+            plugin_source(source, "1.0.0")
+            main = source / "demo-plugin.php"
+            good = main.read_text(encoding="utf-8")
+            artifact = root / "demo.zip"
+            for old, new in (("7.2", "7.1.9"), ("8.3", "8.2.99"), ("7.2", "7.2-rc1"),
+                             ("Requires PHP: 8.3", ""), ("Requires at least:", "Requires at least :"),
+                             ("8.3", "8.3beta"), (" * Requires PHP", " * " + "é" * 4100 + "\n * Requires PHP")):
+                with self.subTest(old=old, replacement=new[:16]):
+                    main.write_text(good.replace(old, new), encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "Requires"):
+                        self.mod.package_artifact(source, root / "unacceptable.zip")
+                    self.assertFalse((root / "unacceptable.zip").exists())
+                    with zipfile.ZipFile(artifact, "w") as archive:
+                        archive.write(main, "demo-plugin/demo-plugin.php")
+                    with self.assertRaisesRegex(ValueError, "Requires"):
+                        self.mod.verify_artifact(artifact)
+            main.write_text(good.replace("7.2", "7.10").replace("8.3", "8.4.1"), encoding="utf-8")
+            self.assertEqual(self.mod.package_artifact(source, artifact)["requires_at_least"], "7.10")
+
+    def test_incompatible_or_unknown_runtime_stops_before_install(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            plugin_source(root / "source", "1.0.0")
+            artifact = root / "demo.zip"
+            self.mod.package_artifact(root / "source", artifact, slug="demo-plugin")
+            for wordpress, php in (("7.1.2", "8.3.0"), ("7.2", "8.2.99"), ("7.2-RC1", "8.3.0"), ("7.2", None)):
+                steps = [{"returncode": 0, "stdout": "[]"},
+                         {"returncode": 0, "stdout": json.dumps({"wordpress": wordpress, "php": php})}]
+                with self.subTest(wordpress=wordpress, php=php), mock.patch.object(
+                    self.mod, "run_wp", side_effect=steps
+                ) as command:
+                    with self.assertRaisesRegex(RuntimeError, "minimum|could not verify"):
+                        self.mod.runtime_check(artifact, root)
+                    self.assertEqual([call.args[2][0] for call in command.call_args_list], ["plugin", "eval"])
+
     def test_invalid_or_wrong_version_stops_lifecycle_after_install(self):
         with tempfile.TemporaryDirectory() as td:
             base = Path(td)
@@ -121,12 +160,13 @@ class WordPressArtifactTests(unittest.TestCase):
                 with self.subTest(version=version), mock.patch.object(self.mod.shutil, "which", return_value="fixture-wp"), \
                      mock.patch.object(self.mod.subprocess, "run", side_effect=[
                          subprocess.CompletedProcess([], 0, "[]", ""),
+                         subprocess.CompletedProcess([], 0, '{"wordpress":"7.2","php":"8.3.0"}', ""),
                          subprocess.CompletedProcess([], 0, "installed", ""),
                          subprocess.CompletedProcess([], 0, version, "Warning: diagnostic"),
                      ]) as command:
                     with self.assertRaisesRegex(RuntimeError, error):
                         self.mod.runtime_check(artifact, base, "fixture-wp")
-                    self.assertEqual(command.call_count, 3)
+                    self.assertEqual(command.call_count, 4)
 
     def test_package_is_deterministic_and_verifies_embedded_version(self):
         with tempfile.TemporaryDirectory() as td:
@@ -276,6 +316,12 @@ class WordPressArtifactTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "distinct older"):
                     self.mod.runtime_check(old_zip, wordpress_root, previous_artifact=new_zip)
                 command.assert_not_called()
+            # A historical release is only valid as the starting point of an upgrade.
+            legacy = (old_source / "demo-plugin.php").read_text(encoding="utf-8")
+            with zipfile.ZipFile(old_zip, "w") as archive:
+                archive.writestr("demo-plugin/demo-plugin.php", legacy.replace("7.2", "6.0").replace("8.3", "7.4"))
+            with self.assertRaisesRegex(ValueError, "Requires at least"):
+                self.mod.runtime_check(old_zip, wordpress_root)
             state = {"version": ""}
             initial_plugins = [{"name": "demo-plugin", "status": "inactive"}] + [
                 {"name": f"other-plugin-{i}", "status": "active", "version": "1.0.0"} for i in range(100)
@@ -293,6 +339,8 @@ class WordPressArtifactTests(unittest.TestCase):
                 args = list(command)
                 if "list" in args and "--format=json" in args:
                     return Result(0, stdout=initial_stdout, stderr="PHP Warning: fixture diagnostic")
+                if "eval" in args:
+                    return Result(0, stdout='{"wordpress":"7.2.1","php":"8.3.8-1ubuntu1"}')
                 if "install" in args:
                     artifact_arg = Path(args[args.index("install") + 1])
                     if artifact_arg == old_zip.resolve():
@@ -321,6 +369,7 @@ class WordPressArtifactTests(unittest.TestCase):
                 )
 
             self.assertTrue(result["upgrade_checked"])
+            self.assertEqual(result["runtime_versions"]["wordpress"], "7.2.1")
             self.assertEqual(result["install_kind"], "upgrade")
             self.assertTrue(result["plugin_present_before"])
             self.assertEqual(json.loads(result["steps"][0]["stdout"]), initial_plugins)

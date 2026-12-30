@@ -16,7 +16,7 @@ Unauthorized mutation, data exposure, route collisions, contract drift, and expe
 Client ↔ WordPress REST route; permission callback ↔ domain mutation.
 
 ## Required checks
-Authorized and unauthorized paths, invalid input, expected response contract, and query/request cost for hot endpoints.
+Authorized and unauthorized paths, invalid input, expected response contract and [request budgets](../references/wordpress-delivery.md#plugin-requirements) for affected plugin endpoints, including expensive public calls.
 
 ## Avoid
 Permissive callbacks by accident, hidden state mutation in read routes, and duplicating an existing WordPress/WooCommerce API without need.
